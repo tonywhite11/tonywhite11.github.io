@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arcade · Four free browser games</title>
-<meta name="description" content="Four free games you can play right in your browser: web-swinging, open-wheel racing, paint-your-army battles and front-line war.">
-<meta property="og:title" content="Arcade · Four free browser games">
-<meta property="og:description" content="Swing through a city, race in the rain, paint an army, push the front line. No download, no sign-up.">
+<title>Arcade · Six free browser games</title>
+<meta name="description" content="Six free games you can play right in your browser: web-swinging, open-wheel racing, kart racing, a fashion studio, paint-your-army battles and front-line war.">
+<meta property="og:title" content="Arcade · Six free browser games">
+<meta property="og:description" content="Swing through a city, race in the rain, drift a kart, design a dress, paint an army, push the front line. No download, no sign-up.">
 <meta property="og:image" content="https://tonywhite11.github.io/img/skyline-swing.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 :root{
   --bg:#0d0f1a;--panel:#161a2b;--line:#262c45;--text:#eef1ff;--dim:#9aa3c7;
-  --sw:#22c7d6;--gp:#ff5a3c;--pc:#7fb2ff;--pl:#5fd068;
+  --sw:#22c7d6;--gp:#ff5a3c;--pc:#7fb2ff;--pl:#5fd068;--fs:#ff7ac8;--mc:#ffc34a;
 }
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
@@ -75,10 +75,10 @@ footer a{color:var(--dim)}
 <div class="wrap">
   <header>
     <div class="logo" aria-hidden="true">
-      <i style="background:var(--sw)"></i><i style="background:var(--gp)"></i><i style="background:var(--pc)"></i><i style="background:var(--pl)"></i>
+      <i style="background:var(--sw)"></i><i style="background:var(--gp)"></i><i style="background:var(--pc)"></i><i style="background:var(--pl)"></i><i style="background:var(--fs)"></i><i style="background:var(--mc)"></i>
     </div>
     <h1>Arcade</h1>
-    <p class="tag">Four free games that run right in your browser.</p>
+    <p class="tag">Six free games that run right in your browser.</p>
     <div class="pills"><span class="pill">No download</span><span class="pill">No sign-up</span><span class="pill">Progress saves automatically</span></div>
   </header>
 
@@ -134,15 +134,40 @@ footer a{color:var(--dim)}
         </div>
       </div>
     </a>
+    <a class="card" style="--c:var(--mc)" href="https://tonywhite11.github.io/MiniCart/">
+      <div class="shot"><img src="img/minicart.jpg" alt="A go-kart racing down a hillside circuit" loading="lazy"><span class="genre"><b>3D</b> · Kart racing</span></div>
+      <div class="body">
+        <h2>MiniCart</h2>
+        <p class="desc">Kart racing against five rivals. Hold drift through corners to charge blue, orange and pink turbos, grab item bubbles and zap the pack.</p>
+        <ul><li>3 worlds</li><li>Drift turbos</li><li>5 items</li><li>4 difficulty levels</li></ul>
+        <div class="foot">
+          <p class="ctl">Keys, touch buttons or gamepad<span>PC, phones and iPad</span></p>
+          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
+        </div>
+      </div>
+    </a>
+
+    <a class="card" style="--c:var(--fs)" href="https://tonywhite11.github.io/fashion-studio-runway/">
+      <div class="shot"><img src="img/fashion-studio-runway.jpg" alt="A model walking the runway under sparkles" loading="lazy"><span class="genre"><b>3D</b> · Dress-up</span></div>
+      <div class="body">
+        <h2>Fashion Studio Runway</h2>
+        <p class="desc">Pick a dress, paint your own design with patterns and stickers, style your model and send her down the runway with music, poses and an announcer.</p>
+        <ul><li>14 dresses</li><li>21 patterns</li><li>46 stickers</li><li>8 runway stages</li></ul>
+        <div class="foot">
+          <p class="ctl">Tap or click to design<span>PC, phones and iPad</span></p>
+          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
+        </div>
+      </div>
+    </a>
   </main>
 
   <section class="how">
     <div><h3>Play instantly</h3><p>Every game loads straight in the browser. Nothing to install and no account to make.</p></div>
     <div><h3>Your progress stays</h3><p>Unlocks, best times and campaigns are saved in your browser, so you can pick up where you left off.</p></div>
-    <div><h3>Best on a computer</h3><p>Skyline Swing and Slipstream GP need a keyboard or mouse. The two strategy games also work with a trackpad.</p></div>
+    <div><h3>Computer, phone or iPad</h3><p>MiniCart and Fashion Studio Runway work on phones and iPads too. Skyline Swing and Slipstream GP need a computer with a mouse or keyboard.</p></div>
   </section>
 
-  <footer>All four games are original and drawn in code. Source on <a href="https://github.com/tonywhite11?tab=repositories">GitHub</a>.</footer>
+  <footer>All six games are original. Source on <a href="https://github.com/tonywhite11?tab=repositories">GitHub</a>.</footer>
 </div>
 </body>
 </html>
