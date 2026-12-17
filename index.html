@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arcade · Six free browser games</title>
-<meta name="description" content="Six free games you can play right in your browser: web-swinging, open-wheel racing, kart racing, a fashion studio, paint-your-army battles and front-line war.">
-<meta property="og:title" content="Arcade · Six free browser games">
+<title>Arcade · Nine free browser games</title>
+<meta name="description" content="Nine free games you can play right in your browser: web-swinging, open-wheel racing, kart racing, 3D tennis, 3D chess, a card game, a fashion studio, paint-your-army battles and front-line war.">
+<meta property="og:title" content="Arcade · Nine free browser games">
 <meta property="og:description" content="Swing through a city, race in the rain, drift a kart, design a dress, paint an army, push the front line. No download, no sign-up.">
 <meta property="og:image" content="https://tonywhite11.github.io/img/skyline-swing.jpg">
 <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
 <style>
 :root{
   --bg:#0d0f1a;--panel:#161a2b;--line:#262c45;--text:#eef1ff;--dim:#9aa3c7;
-  --sw:#22c7d6;--gp:#ff5a3c;--pc:#7fb2ff;--pl:#5fd068;--fs:#ff7ac8;--mc:#ffc34a;
+  --sw:#22c7d6;--gp:#ff5a3c;--pc:#7fb2ff;--pl:#5fd068;--fs:#ff7ac8;--mc:#ffc34a;--at:#9be15d;--cw:#e0a85a;--tk:#d9a520;--tl:#a78bfa;
 }
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
@@ -67,6 +67,7 @@ li{font-size:13px;background:#ffffff0a;border:1px solid var(--line);border-radiu
 .how div{background:#ffffff06;border:1px solid var(--line);border-radius:14px;padding:18px}
 .how h3{font-size:16px;margin-bottom:4px}
 .how p{color:var(--dim);font-size:14px}
+.sect{margin:52px 0 20px;font-size:26px;letter-spacing:-.01em;color:#cfd5f2}
 footer{margin-top:40px;text-align:center;color:#6c7499;font-size:13px}
 footer a{color:var(--dim)}
 </style>
@@ -78,7 +79,7 @@ footer a{color:var(--dim)}
       <i style="background:var(--sw)"></i><i style="background:var(--gp)"></i><i style="background:var(--pc)"></i><i style="background:var(--pl)"></i><i style="background:var(--fs)"></i><i style="background:var(--mc)"></i>
     </div>
     <h1>Arcade</h1>
-    <p class="tag">Six free games that run right in your browser.</p>
+    <p class="tag">Nine free games that run right in your browser.</p>
     <div class="pills"><span class="pill">No download</span><span class="pill">No sign-up</span><span class="pill">Progress saves automatically</span></div>
   </header>
 
@@ -159,15 +160,69 @@ footer a{color:var(--dim)}
         </div>
       </div>
     </a>
+    <a class="card" style="--c:var(--at)" href="https://argon-tennis.onrender.com/">
+      <div class="shot"><img src="img/argon-tennis.jpg" alt="A doubles tennis point in front of a full crowd" loading="lazy"><span class="genre"><b>3D</b> · Sports</span></div>
+      <div class="body">
+        <h2>Argon Tennis</h2>
+        <p class="desc">Arcade tennis against AI opponents, singles or doubles. Challenge a friend 1v1 online, or use your phone as the racket.</p>
+        <ul><li>Singles &amp; doubles</li><li>Online 1v1</li><li>Phone as a racket</li></ul>
+        <div class="foot">
+          <p class="ctl">May take a minute to wake up<span>Computer · phone controller</span></p>
+          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
+        </div>
+      </div>
+    </a>
+
+    <a class="card" style="--c:var(--cw)" href="https://chess-wizard.onrender.com/">
+      <div class="shot"><img src="img/chess-wizard-3d.jpg" alt="A chessboard of stone pieces inside a candle-lit cathedral" loading="lazy"><span class="genre"><b>3D</b> · Chess</span></div>
+      <div class="body">
+        <h2>Chess Wizard 3D</h2>
+        <p class="desc">Chess in a Gothic cathedral with cinematic captures and shattering stone. Take on a real chess engine or a friend online.</p>
+        <ul><li>Novice &amp; GrandMaster AI</li><li>Online tables</li><li>4 camera views</li></ul>
+        <div class="foot">
+          <p class="ctl">May take a minute to wake up<span>Mouse or touch</span></p>
+          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
+        </div>
+      </div>
+    </a>
+
+    <a class="card" style="--c:var(--tk)" href="https://tonk-game-mu.vercel.app/">
+      <div class="shot"><img src="img/tonk-royale.jpg" alt="A four-player Tonk card table" loading="lazy"><span class="genre"><b>Cards</b> · Multiplayer</span></div>
+      <div class="body">
+        <h2>Tonk Royale</h2>
+        <p class="desc">The classic Tonk card game for four. Meld sets and runs, drop with low points, or catch your opponents out.</p>
+        <ul><li>4-player online</li><li>Practice vs bots</li><li>House rules</li></ul>
+        <div class="foot">
+          <p class="ctl">Click to play cards<span>Computer, phone or tablet</span></p>
+          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
+        </div>
+      </div>
+    </a>
   </main>
+
+  <h2 class="sect">Also made</h2>
+  <div class="grid apps">
+    <a class="card" style="--c:var(--tl)" href="https://tonywhite11.github.io/threadline/">
+      <div class="shot"><img src="img/threadline.jpg" alt="A map of linked sources with insights pinned to quotes" loading="lazy"><span class="genre"><b>App</b> · Research</span></div>
+      <div class="body">
+        <h2>Threadline</h2>
+        <p class="desc">Turn one link, PDF or YouTube video into a map of its sources, with every insight pinned to a verified quote. The online demo shows four real maps.</p>
+        <ul><li>Source maps</li><li>Verified quotes</li><li>Free demo</li></ul>
+        <div class="foot">
+          <p class="ctl">Read-only demo online<span>Full app runs on your PC</span></p>
+          <span class="play">Open <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
+        </div>
+      </div>
+    </a>
+  </div>
 
   <section class="how">
     <div><h3>Play instantly</h3><p>Every game loads straight in the browser. Nothing to install and no account to make.</p></div>
     <div><h3>Your progress stays</h3><p>Unlocks, best times and campaigns are saved in your browser, so you can pick up where you left off.</p></div>
-    <div><h3>Computer, phone or iPad</h3><p>MiniCart and Fashion Studio Runway work on phones and iPads too. Skyline Swing and Slipstream GP need a computer with a mouse or keyboard.</p></div>
+    <div><h3>Computer, phone or iPad</h3><p>MiniCart, Fashion Studio Runway, Chess Wizard 3D and Tonk Royale work on phones and tablets too. Skyline Swing and Slipstream GP need a computer with a mouse or keyboard.</p></div>
   </section>
 
-  <footer>All six games are original. Source on <a href="https://github.com/tonywhite11?tab=repositories">GitHub</a>.</footer>
+  <footer>All nine games are original. Source on <a href="https://github.com/tonywhite11?tab=repositories">GitHub</a>.</footer>
 </div>
 </body>
 </html>
