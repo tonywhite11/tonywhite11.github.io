@@ -14,6 +14,4 @@ Home page for nine free browser games: **https://tonywhite11.github.io/**
 | Chess Wizard 3D | https://chess-wizard.onrender.com/ |
 | Tonk Royale | https://tonk-game-mu.vercel.app/ |
 
-Also on the page: Threadline, https://tonywhite11.github.io/threadline/
-
 A single static `index.html` with the game screenshots in `img/`.
