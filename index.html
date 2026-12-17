@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcade · Four free browser games</title>
+<meta name="description" content="Four free games you can play right in your browser: web-swinging, open-wheel racing, paint-your-army battles and front-line war.">
+<meta property="og:title" content="Arcade · Four free browser games">
+<meta property="og:description" content="Swing through a city, race in the rain, paint an army, push the front line. No download, no sign-up.">
+<meta property="og:image" content="https://tonywhite11.github.io/img/skyline-swing.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{
+  --bg:#0d0f1a;--panel:#161a2b;--line:#262c45;--text:#eef1ff;--dim:#9aa3c7;
+  --sw:#22c7d6;--gp:#ff5a3c;--pc:#7fb2ff;--pl:#5fd068;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{
+  background:radial-gradient(1200px 600px at 15% -10%,#24305c 0%,transparent 60%),
+             radial-gradient(900px 500px at 100% 0%,#3a1d3f 0%,transparent 55%),var(--bg);
+  color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:56px 24px 40px}
+header{text-align:center;margin-bottom:44px}
+.logo{display:inline-flex;gap:6px;margin-bottom:18px}
+.logo i{width:14px;height:14px;border-radius:4px;display:block}
+h1{font-size:clamp(40px,7vw,72px);line-height:1;letter-spacing:-.03em;font-weight:900;
+   background:linear-gradient(90deg,var(--sw),var(--pc) 35%,var(--gp) 70%,#ffc34a);
+   -webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{margin-top:14px;color:var(--dim);font-size:clamp(16px,2.2vw,20px)}
+.pills{margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:#ffffff08;border-radius:99px;padding:5px 12px;font-size:13px;color:var(--dim)}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{
+  --c:#fff;position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.card:hover,.card:focus-visible{transform:translateY(-4px);border-color:var(--c);
+  box-shadow:0 18px 40px -18px var(--c),0 0 0 1px var(--c) inset;outline:none}
+.shot{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+.shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+.card:hover .shot img{transform:scale(1.05)}
+.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--panel) 0%,transparent 45%)}
+.genre{position:absolute;top:12px;left:12px;z-index:1;background:#000a;backdrop-filter:blur(6px);
+  border:1px solid #ffffff22;color:#fff;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:4px 10px;border-radius:99px}
+.genre b{color:var(--c)}
+.body{padding:4px 22px 22px;display:flex;flex-direction:column;gap:12px;flex:1}
+h2{font-size:28px;letter-spacing:-.02em;line-height:1.1}
+.desc{color:var(--dim)}
+ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+li{font-size:13px;background:#ffffff0a;border:1px solid var(--line);border-radius:8px;padding:3px 9px;color:#cfd5f2}
+.foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:6px}
+.ctl{font-size:13px;color:var(--dim)}
+.ctl span{display:block;color:#c7cdea}
+.play{flex:none;background:var(--c);color:#0b0d16;font-weight:800;font-size:16px;padding:11px 22px;border-radius:12px;
+  display:inline-flex;align-items:center;gap:8px}
+.play svg{width:14px;height:14px}
+
+.how{margin-top:48px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:820px){.how{grid-template-columns:1fr}}
+.how div{background:#ffffff06;border:1px solid var(--line);border-radius:14px;padding:18px}
+.how h3{font-size:16px;margin-bottom:4px}
+.how p{color:var(--dim);font-size:14px}
+footer{margin-top:40px;text-align:center;color:#6c7499;font-size:13px}
+footer a{color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">
+      <i style="background:var(--sw)"></i><i style="background:var(--gp)"></i><i style="background:var(--pc)"></i><i style="background:var(--pl)"></i>
+    </div>
+    <h1>Arcade</h1>
+    <p class="tag">Four free games that run right in your browser.</p>
+    <div class="pills"><span class="pill">No download</span><span class="pill">No sign-up</span><span class="pill">Progress saves automatically</span></div>
+  </header>
+
+  <main class="grid">
+    <a class="card" style="--c:var(--sw)" href="https://tonywhite11.github.io/skyline-swing/">
+      <div class="shot"><img src="img/skyline-swing.jpg" alt="A masked hero swinging between skyscrapers at dusk" loading="lazy"><span class="genre"><b>3D</b> · Action</span></div>
+      <div class="body">
+        <h2>Skyline Swing</h2>
+        <p class="desc">Swing between skyscrapers, crawl up walls and dive off a giant spire. Rescue people from burning rooftops, chase thief drones and stop getaway cars.</p>
+        <ul><li>12 city missions</li><li>2 timed courses</li><li>Ranks &amp; powers</li><li>40 rooftop tokens</li></ul>
+        <div class="foot">
+          <p class="ctl">Mouse to steer, hold click to swing<span>Desktop · mouse needed</span></p>
+          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
+        </div>
+      </div>
+    </a>
+
+    <a class="card" style="--c:var(--gp)" href="https://tonywhite11.github.io/slipstream-gp/">
+      <div class="shot"><img src="img/slipstream-gp.jpg" alt="Open-wheel race cars on a night street circuit" loading="lazy"><span class="genre"><b>3D</b> · Racing</span></div>
+      <div class="body">
+        <h2>Slipstream GP</h2>
+        <p class="desc">Open-wheel racing against nine rivals. Draft for speed, manage worn tyres, dive into the pits for repairs and switch to wets when the rain arrives.</p>
+        <ul><li>4 circuits</li><li>Championship</li><li>Changing weather</li><li>Ghost time trial</li></ul>
+        <div class="foot">
+          <p class="ctl">Arrow keys to steer, assisted by default<span>Desktop · keyboard needed</span></p>
+          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
+        </div>
+      </div>
+    </a>
+
+    <a class="card" style="--c:var(--pc)" href="https://tonywhite11.github.io/paint-and-clash/">
+      <div class="shot"><img src="img/paint-and-clash.jpg" alt="A painted army facing an enemy fort on a snowy battlefield" loading="lazy"><span class="genre"><b>2D</b> · Strategy</span></div>
+      <div class="body">
+        <h2>Paint and Clash</h2>
+        <p class="desc">Paint knights, wolves, witches and drakes onto a snowy field, press Fight and watch them storm the enemy fort. Survivors come back as veterans.</p>
+        <ul><li>13 unit types</li><li>12-region campaign</li><li>Boss battles</li><li>Sandbox</li></ul>
+        <div class="foot">
+          <p class="ctl">Drag to paint, then press Fight<span>Mouse or trackpad</span></p>
+          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
+        </div>
+      </div>
+    </a>
+
+    <a class="card" style="--c:var(--pl)" href="https://tonywhite11.github.io/push-the-line/">
+      <div class="shot"><img src="img/push-the-line.jpg" alt="Two armies fighting along a glowing front line" loading="lazy"><span class="genre"><b>2D</b> · War</span></div>
+      <div class="body">
+        <h2>Push the Line</h2>
+        <p class="desc">Command battalions, call in tanks, artillery and airstrikes, and push the glowing front line all the way into the enemy capital.</p>
+        <ul><li>Battalions you command</li><li>Towns to capture</li><li>Upgrades</li><li>Endless campaign</li></ul>
+        <div class="foot">
+          <p class="ctl">Click to select, click to move<span>Mouse or trackpad</span></p>
+          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
+        </div>
+      </div>
+    </a>
+  </main>
+
+  <section class="how">
+    <div><h3>Play instantly</h3><p>Every game loads straight in the browser. Nothing to install and no account to make.</p></div>
+    <div><h3>Your progress stays</h3><p>Unlocks, best times and campaigns are saved in your browser, so you can pick up where you left off.</p></div>
+    <div><h3>Best on a computer</h3><p>Skyline Swing and Slipstream GP need a keyboard or mouse. The two strategy games also work with a trackpad.</p></div>
+  </section>
+
+  <footer>All four games are original and drawn in code. Source on <a href="https://github.com/tonywhite11?tab=repositories">GitHub</a>.</footer>
+</div>
+</body>
+</html>
