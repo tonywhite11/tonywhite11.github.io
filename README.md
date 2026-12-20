@@ -1,6 +1,6 @@
 # Arcade
 
-Home page for twelve free browser games: **https://tonywhite11.github.io/**
+Home page for eleven free browser games: **https://tonywhite11.github.io/**
 
 | Game | Play |
 |---|---|
@@ -13,7 +13,6 @@ Home page for twelve free browser games: **https://tonywhite11.github.io/**
 | Argon Tennis | https://argon-tennis.onrender.com/ |
 | Chess Wizard 3D | https://chess-wizard.onrender.com/ |
 | Tonk Royale | https://tonk-game-mu.vercel.app/ |
-| Citybrush | https://citybrush.vercel.app/ |
 | Number Bloom | https://tonywhite11.github.io/number-bloom/ |
 | Tumble Bowl | https://tonywhite11.github.io/tumble-bowl/ |
 
