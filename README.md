@@ -1,6 +1,6 @@
 # Arcade
 
-Home page for eleven free browser games: **https://tonywhite11.github.io/**
+Home page for twelve free browser games: **https://tonywhite11.github.io/**
 
 | Game | Play |
 |---|---|
@@ -15,5 +15,6 @@ Home page for eleven free browser games: **https://tonywhite11.github.io/**
 | Tonk Royale | https://tonk-game-mu.vercel.app/ |
 | Citybrush | https://citybrush.vercel.app/ |
 | Number Bloom | https://tonywhite11.github.io/number-bloom/ |
+| Tumble Bowl | https://tonywhite11.github.io/tumble-bowl/ |
 
 A single static `index.html` with the game screenshots in `img/`.
