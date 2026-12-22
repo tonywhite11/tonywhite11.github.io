@@ -1,9 +1,10 @@
 # Arcade
 
-Home page for eleven free browser games: **https://tonywhite11.github.io/**
+Home page for twelve free browser games: **https://tonywhite11.github.io/**
 
 | Game | Play |
 |---|---|
+| Copper Valley | https://tonywhite11.github.io/copper-valley/ |
 | Skyline Swing | https://tonywhite11.github.io/skyline-swing/ |
 | Slipstream GP | https://tonywhite11.github.io/slipstream-gp/ |
 | Paint and Clash | https://tonywhite11.github.io/paint-and-clash/ |
