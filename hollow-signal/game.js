@@ -1,5 +1,6 @@
+document.querySelector('[data-key=jump]').id='jumpControl';
 const $=id=>document.getElementById(id), canvas=document.querySelector('canvas'),g=canvas.getContext('2d');
-const floor=[[0,430,328],[501,787,310],[900,1180,335],[1288,1530,290],[1670,1940,319],[2110,2470,280],[2575,2890,320],[3064,3420,289],[3560,3990,315],[4110,4520,290]];
+const floor=[[0,430,328],[501,787,310],[900,1180,335],[1270,1555,290],[1660,1955,319],[2080,2470,280],[2575,2890,320],[3040,3440,289],[3560,3990,315],[4110,4520,290]];
 const lamps=[82,990,1720,2640,3640];
 const relics=[[580,265],[1375,242],[2200,232],[3175,242],[4210,242]];
 const movers=[[1935,2110,290,96,2.1],[2880,3070,290,88,1.8]];
@@ -150,7 +151,7 @@ const terrain=x=>floor.find(([a,b])=>x>=a&&x<=b)?.[2]??390;
 
 function total(){if(trail)return trail.loot.length;return practice?4:11}
 function score(){
- const key='hollow-v2-'+(trail?.base||(practice?'sluice':'forest'));
+ const key=(rush?'hollow-rush-':'hollow-v2-')+(trail?.base||(practice?'sluice':'forest'));
  const stars=1+Number(!deaths)+Number(collected.size===total());
  const t=elapsed.toFixed(2);
  let record='';
@@ -162,16 +163,18 @@ function score(){
  }catch{}
  return [String.fromCharCode(9733).repeat(stars)+String.fromCharCode(9734).repeat(3-stars),collected.size+'/'+total()+' sparks',deaths+' retries',t+'s',watching?'Demo':record].filter(Boolean).join(' / ')
 }
+let rush=false,remaining=0;
+$('rush').onclick=()=>{trail=null;practice=false;restart(true)};
 function spawn(){if(trail)trailSpawn();const x=lamps[checkpoint];player={boost:true,x,y:terrain(x),vx:0,vy:0,ground:true,coyote:.1,buffer:0,face:1,safe:.6};cam=Math.max(0,x-width*.32)}
-function hud(){const t=Math.floor(elapsed);$('hud').textContent= (trail?trail.name:practice?'The Sluice':stages.filter(([x])=>x<=player.x).at(-1)[1])+' · '+collected.size+'/'+total()+' sparks · '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
-function restart(){trailReset();watching=false;keys.clear();checkpoint=trail?trail.first:practice?5:0;deaths=0;water=310;ferryStart=0;elapsed=time=0;collected.clear();levers.clear();spawn();state='run';$('overlay').hidden=true;hud()}
+function hud(){const t=Math.floor(elapsed);if(rush){$('hud').textContent=Math.max(0,Math.ceil(remaining))+'s / '+collected.size+' sparks / '+Math.min(100,Math.floor(player.x/endX*100))+'%';return}$('hud').textContent= (trail?trail.name:practice?'The Sluice':stages.filter(([x])=>x<=player.x).at(-1)[1])+' · '+collected.size+'/'+total()+' sparks · '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function restart(timed=false){rush=timed;remaining=40;mask.clear();trailReset();watching=false;keys.clear();checkpoint=trail?trail.first:practice?5:0;deaths=0;water=310;ferryStart=0;elapsed=time=0;collected.clear();levers.clear();spawn();state='run';$('overlay').hidden=true;hud()}
 function fail(){deaths++;spawn()}
 function jump(){if(state!=='run')return;
  const p=player;
- if(!p.ground&&p.coyote<=0&&p.boost&&p.vy>-355){
- p.vy=-370;p.boost=false;p.buffer=0;p.flash=time;
+ if(!p.ground&&p.coyote<=0&&p.boost){
+ if(p.vy < -315){p.queued=true;return}p.vy=-395;p.boost=false;p.buffer=0;p.flash=time;
  }else p.buffer=.14}
-$('use').onclick=interact;$('sluice').onclick=()=>{trail=null;practice=true;restart()}; $('start').onclick=()=>{trail=null;practice=false;restart()};$('retry').onclick=()=>{if(watching)restart();else if(state==='run')fail();else restart()};
+$('use').onclick=interact;$('sluice').onclick=()=>{trail=null;practice=true;restart()}; $('start').onclick=()=>{trail=null;practice=false;restart()};$('retry').onclick=()=>{if(watching)restart();else if(state==='run')fail();else restart(rush)};
 const keymap={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'jump',w:'jump',' ':'jump'};
 addEventListener('keydown',e=>{if(state!=='run'&&e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;if(e.key.toLowerCase()==='e'){interact();return}const k=keymap[e.key];if(!k)return;e.preventDefault();keys.add(k);if(k==='jump'&&!e.repeat)jump()});
 addEventListener('keyup',e=>keys.delete(keymap[e.key]));
@@ -202,25 +205,36 @@ function tick(dt){
  else if(watching){watching=false;keys.clear()}
 
  time+=dt;if(state!=='run')return;elapsed+=dt;
+ if(rush&&(remaining-=dt)<=0){
+ state='timeout';mask.clear();keys.clear();$('overlay').hidden=false;
+ $('title').textContent='Time up';$('info').textContent=Math.floor(player.x/endX*100)+'% reached. Every spark adds 3 seconds. Try Spark Rush again.';
+ $('again').hidden=$('route').hidden=true;hud();return
+ }
  if(levers.has(drainLever))water=Math.min(407,water+dt*52);
  const p=player, direction=Number(input('right'))-Number(input('left'));
  if(direction)p.face=direction;
  p.vx+=(direction*237-p.vx)*Math.min(1,dt*(direction?(p.ground?18:9):p.ground?17:4));
- p.buffer-=dt;p.coyote=p.ground?.105:p.coyote-dt;
- if(p.buffer>0&&p.coyote>0){p.vy=-453;p.ground=false;p.coyote=0;p.buffer=0}
+ p.buffer-=dt;p.coyote=p.ground?.145:p.coyote-dt;
+ if(p.buffer>0&&p.coyote>0){p.vy=-453;p.ground=false;p.coyote=0;p.buffer=0;p.held=true}
+ if(p.held&&!input('jump'))p.held=false;
+ if(!p.ground&&p.boost&&((p.queued&&p.vy>=-230)||(p.held&&p.vy>=-20))){
+ p.vy=-395;p.boost=false;p.queued=false;p.held=false;p.flash=time
+ }
  const was=p.y,oldX=p.x;p.x=Math.max(trail?trail.base+15:practice?4520:17,Math.min(trail?trail.base+trail.finish+64:8730,p.x+p.vx*dt));for(const gate of gates)if(!gateOpen(gate)&&oldX<gate.x-9&&p.x>=gate.x-9){p.x=gate.x-9.02;p.vx=0}
  p.vy+=(p.vy<0&&!input('jump')?1210:1150)*dt;p.y+=p.vy*dt;p.ground=false;p.safe-=dt;
- if(p.vy>=0)for(const q of platforms(time)){if(p.x+7>=q.a&&p.x-7<=q.b&&was<=q.y+.2&&p.y>=q.y){p.y=q.y;p.vy=0;p.ground=true;p.boost=true;p.x+=q.dx;break}}
+ if(p.vy>=0)for(const q of platforms(time)){if(p.x+10>=q.a&&p.x-10<=q.b&&was<=q.y+.2&&p.y>=q.y){p.y=q.y;p.vy=0;p.ground=true;p.held=p.queued=false;p.boost=true;p.x+=q.dx;break}}
  if(p.safe<=0&&pendulums.some(a=>{const [x,y]=swing(a);return Math.hypot(p.x-x,p.y-14-y)<20})){fail();return}
  if((p.x>5645&&p.x<5865&&water<=373&&p.y>water+18)){fail();return}
- if(p.y>465||p.safe<=0&&hazards.some(([x,y,w,d])=>active(d)&&Math.abs(p.x-x)<w/2+3&&p.y>y-24&&p.y<y+8)){fail();return}
+ if(p.y>465||p.safe<=0&&hazards.some(([x,y,w,d])=>active(d)&&Math.abs(p.x-x)<w/2&&p.y>y-19&&p.y<y+8)){fail();return}
  if(trail&&trailTick(p,dt))return;lamps.forEach((x,i)=>{if(p.ground&&i>checkpoint&&(trail?p.x>=x:Math.abs(x-p.x)<25))checkpoint=i});
- relics.forEach(([x,y],i)=>{if(Math.hypot(p.x-x,p.y-16-y)<22)collected.add(i)});
+ relics.forEach(([x,y],i)=>{if(!collected.has(i)&&Math.hypot(p.x-x,p.y-16-y)<29){
+ collected.add(i);if(rush)remaining+=3;p.pickup=time}});
  if(p.x>=(trail?trail.base+trail.finish:practice?7105:endX)&&p.ground){state='win';$('title').textContent=trail?trail.name+' cleared':practice?'Sluice cleared':'Signal restored';$('info').textContent=score();$('start').textContent=practice||trail?'Full course':'Run again';badges();$('again').hidden=!trail;$('route').hidden=!trail;$('overlay').hidden=false}
  const near=gates.flatMap(g=>g.stations).find(x=>Math.abs(x-p.x)<90&&!levers.has(x));
  const closed=gates.find(g=>!gateOpen(g)&&Math.abs(g.x-p.x)<75);
- const prompt=$('prompt');if(state==='win'){prompt.textContent='Earn stars for finishing, all sparks and zero retries.';hud();return}
- const hint=p.x>5610&&p.x<5645&&!levers.has(drainLever)?'Go left to open the drain.':watching?'Demo in progress / Retry to take control':near===drainLever?'Open the drain · E or Use':near===ferryLever?'Start the ferry · E or Use':near!==undefined?'Pull the lever · E or Use':closed?closed.label+' needs both levers.':p.x>5390&&p.x<5860&&levers.has(drainLever)?(water>373?'Follow the lantern-lit stones.':'Wait for the channel to drain.'):p.x<lamps[practice?5:0]+340?'Tap Jump again in the air for a second jump.':!p.ground&&p.boost?'Jump again to boost!':'';
+ const prompt=$('prompt');$('jumpControl').textContent=p.ground?'Jump':p.boost?'Boost':'Jump';
+ if(state==='win'){prompt.textContent='Earn stars for finishing, all sparks and zero retries.';hud();return}
+ const hint=rush&&time<3?'Reach the last beacon. Sparks add 3 seconds.':p.x>5610&&p.x<5645&&!levers.has(drainLever)?'Go left to open the drain.':watching?'Demo in progress / Retry to take control':near===drainLever?'Open the drain · E or Use':near===ferryLever?'Start the ferry · E or Use':near!==undefined?'Pull the lever · E or Use':closed?closed.label+' needs both levers.':p.x>5390&&p.x<5860&&levers.has(drainLever)?(water>373?'Follow the lantern-lit stones.':'Wait for the channel to drain.'):p.x<lamps[practice?5:0]+340?'Hold Jump for a long leap or tap twice.':!p.ground&&p.boost?'Jump again to boost!':'';
  if(!trail&&prompt.textContent!==hint)prompt.textContent=hint;
  cam+=(Math.max(0,p.x-width*.34)-cam)*dt*6;hud()
 }
@@ -240,6 +254,9 @@ const mist=new Image();mist.src='mist.png';function draw(){
  for(let i=0;i<6;i++)glow((noise(i+47)*width*2+time*6)%(width*2)-width*.5,235,180,'#c9e3d81a');
  const shade=g.createLinearGradient(0,210,0,430);shade.addColorStop(0,'transparent');shade.addColorStop(1,'#06121bec');rect(0,210,width,220,shade);
  g.save();g.translate(-cam,0);
+ if(player.pickup!=null&&time-player.pickup<.8){
+ g.fillStyle='#ffdf80';g.font='bold 16px sans-serif';g.fillText(rush?'+3 sec':'+1 spark',player.x-23,player.y-56-(time-player.pickup)*38)
+ }
  if(cam+width>5645&&cam<5865){
   const channel=g.createLinearGradient(0,water,0,430);channel.addColorStop(0,'#537c83b0');channel.addColorStop(.18,'#244b56df');channel.addColorStop(1,'#101f2af0');rect(5645,water,220,430-water,channel);
   for(let k=0;k<39;k++){const x=5646+(noise(k+30)*219+time*(13+k%4*7))%219,y=water+noise(k+300)*(430-water);const shimmer=.3+.7*Math.pow(Math.sin(k+time*2),2);g.globalAlpha=shimmer*.55;rect(x,y,Math.min(5865-x,3+noise(k)*31),1,k%3?'#9ec7c5':'#fee0a6')}g.globalAlpha=1;
@@ -326,7 +343,7 @@ const mist=new Image();mist.src='mist.png';function draw(){
 }
 function size(){const b=canvas.getBoundingClientRect(),ratio=window.devicePixelRatio||1;canvas.width=Math.round(b.width*ratio);canvas.height=Math.round(b.height*ratio);height=430;width=height*b.width/b.height}
 
-$('menu').onclick=()=>{state='ready';watching=false;keys.clear();mask.clear();$('overlay').hidden=false;$('title').textContent='Signal trails';$('info').textContent='Pick a trail. Finish, gather all sparks and avoid retries.';$('prompt').textContent='';$('start').textContent='Full course';badges()};
+$('menu').onclick=()=>{state='ready';rush=false;watching=false;keys.clear();mask.clear();$('overlay').hidden=false;$('title').textContent='Signal trails';$('info').textContent='Pick a trail. Finish, gather all sparks and avoid retries.';$('prompt').textContent='';$('start').textContent='Full course';badges()};
 $('again').onclick=()=>choose(trail);
 $('route').onclick=()=>choose(trail,true);
 badges();

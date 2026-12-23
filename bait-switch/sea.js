@@ -21,9 +21,15 @@ function dailyDate(){
 }
 function random(){if(kind!=='daily')return Math.random();seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 function link(name,fn){const b=document.createElement('button');b.textContent=name;b.onclick=fn;$('links').append(b)}
+const ports=['Breakwater','Mine Alley','Salvage Bay','Squall','Blockade','The Narrows','Lost Cargo','Thunderhead','Last Convoy','Flagship'];
+let campaign=true,cargo=0;
+const salvage=()=>campaign&&[3,7,9].includes(stage);
+const nextPort=()=>saveData.next||Math.min(10,(saveData.cleared||0)+1);
 function home(){
+ campaign=true;
  kind='chase';dailyDate();ship=saveData.ship;reset();
- menu('intro','BEST '+best+'   /   WAVE '+record+'   /   '+saveData.cash+' CR','BAIT <em>&</em><br>SWITCH','Drag to steer. Lure torpedoes into islands or each other. <b>Boost</b> to ram enemies.','Coins recharge boost. Arrows and Space on desktop.','Chase • '+boats[ship][0],()=>start());
+ menu('intro','BEST '+best+'   /   WAVE '+record+'   /   '+saveData.cash+' CR','BAIT <em>&</em><br>SWITCH','<b>'+ (saveData.cleared||0)+'/10 ports freed</b> &middot; '+boats[ship][0]+'<br>Drag to steer. Bait torpedoes into reefs. Boost to ram ships. Sink the flagship to win.', 'Each port saves. Coins refill boost. Arrows and Space on desktop.',saveData.cleared===10&&nextPort()===1?'Replay campaign':nextPort()+' / 10 - '+ports[nextPort()-1],()=>start('chase',nextPort()));
+ link('Endless',()=>start('chase',0));
  link('Daily '+(saveData.won?'✓':''),dailyMenu);link('Boatyard',yard);link('Boss drill',drill)
 }
 function drill(){menu('drill','PRACTICE • NO SCORES OR CREDITS','IRON<em>JAW</em>','<b>Boost through the gunship</b> or lure its torpedoes back into its hull. Dodge the red mortar circles.','A boss guards every fifth wave.','Fight boss',()=>start('practice'),'Back',home)}
@@ -55,7 +61,7 @@ function fleet(){
  armored=ship===2;storm=stage%5===4||stage>=7;
  vortex=stage>=3&&!boss?{x:W*.5,y:H*.72}:null;
  mines=[];if(stage>=2&&!boss)for(const [x,y] of [[.31,.52],[.69,.49],[.49,.24]].slice(0,Math.min(stage-1,3)))mines.push({x:x*W,y:y*H});
- const hp=boss?Math.min(9,3+stage/5):1;
+ const hp=campaign&&stage===10?7:boss?Math.min(9,3+stage/5):1;
  foe=stage>=2?{boss,x:W*.5,y:H*.18,r:boss?28:15,hp,max:hp,fire:2.6,guard:0,a:0}:null;
  if(boss){rocks=rocks.slice(0,3);spawn=1.5}
  warning=boss?'BOOST INTO THE BOSS':stage===2?'Ram the gunboat • avoid mines':storm?'Storm gusts push sideways':vortex?'Whirlpool! Boost to escape':''
@@ -118,8 +124,8 @@ function tone(f,end,len=.15,type='triangle'){
  if(!sound)return;try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume();const v=ac.createGain(),o=ac.createOscillator();o.type=type;o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(end,ac.currentTime+len);v.gain.value=.12;v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+len);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+len)}catch{}
 }
 function hud(){
- $('score').textContent=points.toLocaleString();$('wave').textContent='WAVE '+stage+ (combo>1&&chain>0?'   ×'+combo:'');
- $('hp').textContent='♥'.repeat(Math.max(0,p.hp))+'♡'.repeat(3-Math.max(0,p.hp));$('goal').textContent=foe?.boss?'Boss '+foe.hp+' / '+foe.max:kills+' / '+quota+' wrecked';
+ $('score').textContent=points.toLocaleString();$('wave').textContent=(campaign?stage+'/10':'WAVE '+stage)+ (combo>1&&chain>0?'   ×'+combo:'');
+ $('hp').textContent='♥'.repeat(Math.max(0,p.hp))+'♡'.repeat(3-Math.max(0,p.hp));$('goal').textContent=foe?.boss?'Boss '+foe.hp+' / '+foe.max:salvage()?cargo+' / 3 coins':kills+' / '+quota+' wrecked';
  document.querySelector('i').style.width=100*(1-p.cd/mods.delay)+'%';$('boost').disabled=p.cd>0||mode!=='play'
 }
 function menu(m,label,title,copy,tip,action,fn,other,fn2){
@@ -130,18 +136,21 @@ function menu(m,label,title,copy,tip,action,fn,other,fn2){
 function resume(){mode='play';last=0;$('overlay').hidden=true;tone(310,700);hud()}
 function pause(){if(mode==='play')menu('pause','WAVE '+stage,'TIME OUT','Drag anywhere or use arrow keys to steer. <b>Boost</b> or Space smashes through torpedoes.','Reefs stop torpedoes. You can slide along their edges.','Resume',resume,'Restart run',()=>start(kind))}
 function wave(){
- fish=[];warnings=[];loot=[];marks=[];fx=[];p.x=W*.5;p.y=H*.61;p.a=-Math.PI/2;p.cd=0;p.dash=0;p.safe=1;spawn=.25;drop=3;barrage=4;t=0;kills=0;combo=0;chain=0;shake=0;quota=targetCount(stage);
+ cargo=0;stick=null;fish=[];warnings=[];loot=[];marks=[];fx=[];p.x=W*.5;p.y=H*.61;p.a=-Math.PI/2;p.cd=0;p.dash=0;p.safe=1;spawn=.25;drop=3;barrage=4;t=0;kills=0;combo=0;chain=0;shake=0;quota=targetCount(stage);
  const flip=stage%2?.0:1;
  rocks=[[.21,.32,34],[.79,.67,31],[.25,.78,23],[.75,.22,24]].map(([x,y,r],i)=>({x:W*(flip?1-x:x),y:H*(y+(stage>1?(rand()-.5)*.09:0)),r,i}));
  if(stage>=3)rocks.push({x:W*.5,y:H*.37,r:25,i:4});
  loot.push({x:W*.5,y:H*.39,r:9,kind:'coin'});if(stage>=3)loot[0].x=W*.35;
- fleet();hud()
+ fleet();
+ if(campaign)warning=salvage()?'Collect 3 gold coins':stage===10?'Ram the flagship':ports[stage-1]+(warning?' - '+warning:'');
+ hud()
 }
 function reset(){stage=1;points=total=0;const l=kind==='daily'?[0,0,0]:saveData.lv;mods={delay:boats[ship][3]-.25*l[0],magnet:32+l[1]*16,duration:boats[ship][4]+.06*l[2],bonus:1};p={hp:3};wave()}
-function start(k='chase'){
+function start(k='chase',port=campaign?stage:0){
+ campaign=k==='chase'&&port>0;
  kind=k;earned=0;ship=k==='daily'?0:saveData.ship;
  if(k==='daily'){dailyDate();seed=dayKey}
- reset();if(k!=='chase'){stage=k==='daily'?3+mission:5;wave()}run++;resume()
+ reset();if(campaign){stage=port;wave()}if(k!=='chase'){stage=k==='daily'?3+mission:5;wave()}run++;resume()
 }
 function recordScore(){if(kind==='practice')return;if(kind==='daily'){saveData.high=Math.max(saveData.high,points);persist();return}best=Math.max(points,best);record=Math.max(stage,record);try{localStorage.baitBest=best;localStorage.baitStage=record}catch{}}
 function win(){
@@ -150,12 +159,20 @@ function win(){
  if(bonus){saveData.won=true;credit(75)}
  recordScore();menu('end',kind==='practice'?'BOSS DRILL':'DAILY CLEARED','VICTORY!',points+' points • '+earned+' CR',bonus?'Includes your 75 credit daily bonus.':'Run complete.','Again',()=>start(kind));return
  }
+ if(campaign){
+ const first=stage>(saveData.cleared||0);
+ saveData.cleared=Math.max(stage,saveData.cleared||0);saveData.next=stage===10?1:stage+1;persist();
+ if(stage===10){
+ credit(first?250:40);recordScore();tone(340,1440,.7);
+ menu('end','10 / 10 PORTS FREED','VICTORY!', 'Flagship sunk! The coast is clear.<br>'+points+' points / '+earned+' credits',first?'250 credit victory bonus included.':'All ports liberated.', 'Endless chase',()=>start('chase',0));return
+ }
+ }
  credit(15);
  recordScore();tone(400,1500,.45);
  const kit=[['Turbo · faster recharge',()=>mods.delay=Math.max(1.3,mods.delay*.76)],['Salvage · double coin value',()=>mods.bonus*=2],['Afterburner · longer boost',()=>mods.duration+=.13],['Magnet · pull coins closer',()=>mods.magnet+=42]];
  const a=kit[(stage-1)%4],b=p.hp<3?['Repair · restore one heart',()=>p.hp++]:kit[(stage+1)%4];
  function take(k){k[1]();stage++;recordScore();wave();resume()}
- menu('reward',earned+' CR EARNED • PICK ONE','WAVE '+stage+'<br><em>CLEAR!</em>',points+' points · '+total+' wrecks',stage===1?'Next up: fast orange torpedoes with wider turns.':stage===2?'Dodge the purple whirlpool and shrinking mortar rings.':stage%5===4?'Boss ahead. Boost into its hull or bait torpedoes back into it.':'The fleet gets faster. Perks last for this run.',a[0],()=>take(a),b[0],()=>take(b))
+ menu('reward',campaign?'NEXT / '+ports[stage].toUpperCase():earned+' CR EARNED • PICK ONE','WAVE '+stage+'<br><em>CLEAR!</em>',points+' points · '+total+' wrecks',campaign&&[2,6,8].includes(stage)?'Collect three coins to free the port. Pick a perk.':stage===1?'Next up: fast orange torpedoes with wider turns.':stage===2?'Dodge the purple whirlpool and shrinking mortar rings.':stage%5===4?'Boss ahead. Boost into its hull or bait torpedoes back into it.':'The fleet gets faster. Perks last for this run.',a[0],()=>take(a),b[0],()=>take(b))
 }
 function lose(){const high=kind==='chase'&&points>best;recordScore();tone(200,35,.6,'sawtooth');menu('end',high?'NEW BEST':'WAVE '+stage,'SUNK!','<b>'+points+' points</b> · '+total+' wrecks<br>+'+earned+' CR • '+(kind==='daily'?'Daily best '+saveData.high:kind==='practice'?'Practice':'Best '+best+' • Wave '+record),'Turn sharply just before a reef or boost straight through a torpedo.','Go again',()=>start(kind))}
 function burst(a,color,n=14){
@@ -184,11 +201,15 @@ function signal(){
 function tick(dt){
  t+=dt;chain-=dt;p.safe-=dt;p.cd=Math.max(0,p.cd-dt);p.dash-=dt;shake=Math.max(0,shake-dt*24);
  const k=x=>Number(keys.has(x)),dx=k('ArrowRight')+k('d')-k('ArrowLeft')-k('a'),dy=k('ArrowDown')+k('s')-k('ArrowUp')-k('w');
- if(dx||dy)p.a=Math.atan2(dy,dx);
+ const target=dx||dy?Math.atan2(dy,dx):stick?.angle;
+ if(target!=null){
+ const delta=Math.atan2(Math.sin(target-p.a),Math.cos(target-p.a));
+ p.a+=delta*(1-Math.exp(-dt*(p.dash>0?14:23)));
+ }
  const speed=p.dash>0?365:boats[ship][2];
  p.x+=Math.cos(p.a)*speed*dt;p.y+=Math.sin(p.a)*speed*dt;
- if(p.x<13||p.x>W-13)p.a=Math.PI-p.a;
- if(p.y<67||p.y>H-71)p.a=-p.a;
+ if(p.x<13||p.x>W-13){p.a=Math.PI-p.a;if(stick)stick.angle=null}
+ if(p.y<67||p.y>H-71){p.a=-p.a;if(stick)stick.angle=null}
  p.x=clamp(p.x,13,W-13);p.y=clamp(p.y,67,H-71);
  for(const r of rocks)if(dist(p,r)<r.r+10){
  const a=Math.atan2(p.y-r.y,p.x-r.x);p.x=r.x+Math.cos(a)*(r.r+10);p.y=r.y+Math.sin(a)*(r.r+10);p.a=a+(Math.sin(p.a-a)>0?1:-1)*Math.PI/2}
@@ -216,11 +237,15 @@ function tick(dt){
  if((drop-=dt)<0&&loot.length<5){const a={x:30+rand()*(W-60),y:98+rand()*(H-196),kind:p.hp<3&&rand()<.26?'heart':'coin'};if(rocks.every(r=>dist(a,r)>r.r+22)){loot.push(a);drop=3.8}}
  for(const a of loot){
  const d=dist(a,p);if(d<mods.magnet){a.x+=(p.x-a.x)*dt*8;a.y+=(p.y-a.y)*dt*8}
- if(d<23){a.dead=true;if(a.kind==='heart'){p.hp=Math.min(3,p.hp+1);float(p,'REPAIR')}else{credit(5);points+=75*mods.bonus;float(p,'+'+75*mods.bonus);p.cd=Math.max(0,p.cd-1.4)}burst(a,'#ffd74a');tone(660,1400)}
+ if(d<23){a.dead=true;if(a.kind==='heart'){p.hp=Math.min(3,p.hp+1);float(p,'REPAIR')}else{cargo++;credit(5);points+=75*mods.bonus;float(p,'+'+75*mods.bonus);p.cd=Math.max(0,p.cd-1.4)}burst(a,'#ffd74a');tone(660,1400)}
  }
  loot=loot.filter(a=>!a.dead);
  for(const a of fx){a.life-=dt;a.x+=a.vx*dt;a.y+=a.vy*dt}fx=fx.filter(a=>a.life>0);
- if(stage%5&&kills>=quota)win();hud()
+ if(salvage()&&!loot.some(a=>a.kind==='coin')){
+ const [x,y]=[[.50,.28],[.37,.68],[.65,.39]][cargo%3];
+ loot.push({x:x*W,y:y*H,r:9,kind:'coin'})
+ }
+ if(mode==='play'&&stage%5&&(salvage()?cargo>=3:kills>=quota))win();hud()
 }
 
 function circle(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,tau);g.fill()}
@@ -261,8 +286,10 @@ function draw(){
 }
 function point(e){const r=c.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
 c.onpointerdown=e=>{if(mode!=='play')return;stick={...point(e),id:e.pointerId};c.setPointerCapture(e.pointerId)};
-c.onpointermove=e=>{if(stick?.id!==e.pointerId)return;const q=point(e),d=dist(q,stick);if(d<5)return;p.a=Math.atan2(q.y-stick.y,q.x-stick.x);if(d>34){stick.x=q.x-34*Math.cos(p.a);stick.y=q.y-34*Math.sin(p.a)}};
-c.onlostpointercapture=()=>stick=null;
+c.onpointermove=e=>{if(stick?.id!==e.pointerId)return;const q=point(e),d=dist(q,stick);if(d<4){stick.angle=null;return}
+ stick.angle=Math.atan2(q.y-stick.y,q.x-stick.x);
+ if(d>18){stick.x=q.x-18*Math.cos(stick.angle);stick.y=q.y-18*Math.sin(stick.angle)}};
+c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{if(e.pointerId===stick?.id)stick=null};
 $('boost').onpointerdown=e=>{e.preventDefault();boost()};$('boost').onclick=boost;
 $('pause').onclick=pause;$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'♫':'Off';tone(500,900)};
 addEventListener('keydown',e=>{if(mode!=='play')return;keys.add(e.key);if(e.key===' '){e.preventDefault();boost()}if(e.key==='Escape')pause()});addEventListener('keyup',e=>keys.delete(e.key));addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
