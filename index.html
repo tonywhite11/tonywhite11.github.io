@@ -3,294 +3,194 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arcade · Fifteen free browser games</title>
+<title>Tony’s Arcade · 15 free browser games</title>
 <meta name="description" content="Fifteen free games you can play right in your browser: speedboat chases, forest platforming, tank combat, web-swinging, ragdoll football, open-wheel racing, kart racing, 3D tennis, 3D chess, a card game, a fashion studio, paint-your-army battles and front-line war.">
-<meta property="og:title" content="Arcade · Fifteen free browser games">
+<meta property="og:title" content="Tony’s Arcade · 15 free browser games">
 <meta property="og:description" content="Drive a tank, swing through a city, race in the rain, drift a kart, design a dress, paint an army, push the front line, paint by numbers, tumble through a tackle. No download, no sign-up.">
-<meta property="og:image" content="https://tonywhite11.github.io/img/skyline-swing.jpg">
+<meta property="og:image" content="https://tonywhite11.github.io/img/skyline-swing.webp">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-:root{
-  --bg:#0d0f1a;--panel:#161a2b;--line:#262c45;--text:#eef1ff;--dim:#9aa3c7;
-  --sw:#22c7d6;--gp:#ff5a3c;--pc:#7fb2ff;--pl:#5fd068;--fs:#ff7ac8;--mc:#ffc34a;--at:#9be15d;--cw:#e0a85a;--tk:#d9a520;--nb:#f472b6;--tb:#f2b705;
+*{box-sizing:border-box}body{margin:0;color:#f8f6ff;background:radial-gradient(ellipse at 50% 0,#241440,transparent 800px),#090919;font:16px system-ui,sans-serif;min-height:100vh}button,input{font:inherit;color:inherit}button,a{touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}button{border:1px solid #393454;background:#1b1932;font-size:14px;font-weight:700;border-radius:12px;min-height:44px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:8px}button:hover{border-color:#a586ff}button:active{transform:translateY(2px)}:focus-visible{outline:3px solid #ffc556;outline-offset:3px}[hidden]{display:none!important}
+header{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(0deg,#0b0921aa,transparent 26%),url("img/arcade-room.webp") center 53%/cover no-repeat,#070626;height:clamp(258px,22vw,360px);border-bottom:2px solid #593098;box-shadow:0 0 40px #7114f32e}
+h1{margin:0;width:clamp(335px,32vw,500px);text-align:center;filter:drop-shadow(0 0 14px #6624ff88)}h1 span{display:inline-block;font:italic 1000 clamp(39px,4vw,65px)/1 Georgia;color:#fff5fc;transform:rotate(-8deg);position:relative;z-index:1;margin-bottom:-5px;text-shadow:0 0 5px #ff3cbc,0 0 14px #fc157a,0 3px #f32c97}h1 svg{display:block;width:100%}.heroactions{margin-top:14px}#shuffle{background:#ffce56;color:#301537;box-shadow:0 4px #d66537,0 0 20px #ff327544;border-color:#fff699;letter-spacing:.25px;font-weight:900;padding:0 21px}#shuffle svg{transform:rotate(-16deg)}
+main{max-width:1300px;margin:auto;padding:24px clamp(14px,4vw,48px)}.toolbar,nav,.result,.meta,.bottom,label,.meta span,.play{display:flex;align-items:center;gap:10px}.toolbar label{border:1px solid #3c3556;background:#0c0d20;border-radius:13px;padding:0 14px;flex:1;color:#bab4d9}input{height:46px;min-width:0;flex:1;background:transparent;border:none;color:white;outline:none!important}label:focus-within{box-shadow:0 0 0 2px #79ecff}input::placeholder{color:#afa9ce}.toolbar button{height:48px}.switch{width:30px;background:#534f70;border-radius:20px;padding:3px}.switch:before{display:block;content:"";width:13px;height:13px;border-radius:50%;background:white}#phone[aria-pressed=true]{background:#103738;color:#7fffe3;border-color:#4bffda}#phone[aria-pressed=true] .switch{background:#26d9b8}#phone[aria-pressed=true] .switch:before{transform:translateX(11px);background:#09252c}#saved[aria-pressed=true],.fav[aria-pressed=true]{color:#ff78ad;border-color:#ff78ad}button[aria-pressed=true] svg{fill:currentColor}#phone svg{fill:none}
+nav{margin-top:16px;gap:8px;flex-wrap:wrap}nav button{border-radius:30px;color:#d5cfea;min-height:42px}nav button[aria-pressed=true]{background:#7444e8;border-color:#b396ff;color:white;box-shadow:0 0 15px #9a68ff44}.result{margin:16px 0 12px;height:30px}.result strong{font:800 13px monospace;letter-spacing:2px;text-transform:uppercase;color:#8ffbf5}.result div{height:1px;flex:1;background:linear-gradient(90deg,#383553,transparent)}#clear,.about{background:none;border:none;color:#c4badf;padding:0;font-size:13px}
+section{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;align-items:start}article{position:relative;border-radius:18px;background:linear-gradient(130deg,#22213d,#161528);border:1px solid #383354;box-shadow:0 5px #060617;transition:transform .18s,border-color .18s}
+.game{display:block;border-radius:inherit}.cover{border-radius:17px 17px 0 0;overflow:hidden;aspect-ratio:16/9;background:#161127}.cover img{width:100%;height:100%;object-fit:cover;display:block}.fav{position:absolute;top:6px;right:6px;border-radius:50%;width:40px;min-height:40px;padding:0;background:#08051bbb;border:1px solid #ffffff44}.fav:after{content:"";position:absolute;inset:-3px}.meta,.bottom{justify-content:space-between}.meta{padding:13px 15px 4px;color:#c8c6df;font-weight:600;font-size:12px}.meta span{gap:4px}.meta span:first-child{font-size:11px;text-transform:uppercase;color:var(--accent);font-weight:900;letter-spacing:1px}.meta svg{width:14px;height:14px}h2{margin:0;padding:1px 15px 10px;font-size:clamp(17px,1.48vw,21px);line-height:1.16;letter-spacing:-.6px}.bottom{padding:0 14px 10px}.play{background:#332c51;color:white;border:1px solid #66548b;padding:0 15px;font-weight:900;font-size:13px;min-height:40px;border-radius:11px}.about span{font-size:19px;color:var(--accent)}.info{font-size:14px;color:#ddd9f4;border-top:1px solid #413955;line-height:1.5;padding:12px 15px}.info p{margin:9px 0 0;color:var(--accent)}#empty{text-align:center;padding:40px 0}footer{text-align:center;color:#b6add1;margin:45px 0 10px;font-size:13px}footer a{text-decoration:underline}
+@media(hover:hover){article:hover{border-color:var(--accent);box-shadow:0 0 18px #724cff35;transform:translateY(-3px)}article:hover .play{background:var(--accent);color:#110c23}}
+@media(max-width:1050px){section{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}header{background-size:100% 100%}}
+@media(max-width:760px){section{grid-template-columns:repeat(2,minmax(0,1fr))}header{height:clamp(185px,39vw,246px)}h1{width:48%}h1 span{font-size:clamp(28px,6vw,38px)}.toolbar{flex-wrap:wrap;gap:8px}.toolbar label{flex-basis:100%;min-width:0}.toolbar button{flex:1;padding:0 7px;height:44px}nav{margin-top:12px;gap:6px}nav button{font-size:13px;padding:0 12px}main{padding:16px}.heroactions{margin-top:9px}#shuffle{min-height:40px;font-size:13px;padding:0 12px}.result{margin:9px 0}h2{min-height:50px}}
+@media(max-width:540px){header{background-size:115% 100%}h1{width:57%}h1 span{font-size:32px}.cover{aspect-ratio:1.52;border-radius:13px 13px 0 0}article{border-radius:14px}section{gap:13px 10px}main{padding:12px 10px}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}nav button{font-size:clamp(11px,3.15vw,14px);padding:0 1px;border-radius:10px}input{height:41px}.fav{top:0;right:0;border-radius:0 13px 0 14px;width:34px;min-height:34px}.fav:after{inset:0 0 -9px -9px}.meta{gap:2px;padding:10px 8px 4px}.meta span,.meta span:first-child{font-size:clamp(9px,2.8vw,12px);letter-spacing:0}.meta svg{width:12px}.meta span{gap:2px}h2{font-size:clamp(15px,4vw,19px);padding:2px 8px 3px;min-height:2.75em}.bottom{padding:0 7px 7px;gap:2px}.play{padding:0 9px;font-size:12px;min-height:40px}.about{font-size:12px;gap:3px}.info{padding:9px;font-size:13px}.toolbar button{font-size:13px}.switch{margin-left:0}footer{font-size:11px}}
+
+@media(max-width:540px){
+ #phone{white-space:nowrap;gap:5px}
+ section.single{grid-template-columns:1fr}
+ section.single .cover{aspect-ratio:16/9}
+ section.single h2{font-size:20px;min-height:auto}
+ section.single .meta span{font-size:12px}
+ section.single .info{font-size:15px}
 }
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{
-  background:radial-gradient(1200px 600px at 15% -10%,#24305c 0%,transparent 60%),
-             radial-gradient(900px 500px at 100% 0%,#3a1d3f 0%,transparent 55%),var(--bg);
-  color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;
+@media(max-width:345px){#phone svg{display:none}}
+@media(prefers-reduced-motion:reduce){article{transition:none}}
+</style></head>
+<body><header><h1 aria-label="Tony’s Arcade"><span>Tony’s</span><svg aria-hidden="true" viewBox="-1 -0.5 37 9"><defs><linearGradient id="shine" x2="0" y2="1"><stop stop-color="white"/><stop offset=".48" stop-color="#c2fcff"/><stop offset=".5" stop-color="#46ccff"/><stop offset="1" stop-color="#9889ff"/></linearGradient><path id="letters" d="M1 0h1.02v1.02h-1.02ZM2 0h1.02v1.02h-1.02ZM3 0h1.02v1.02h-1.02ZM0 1h1.02v1.02h-1.02ZM4 1h1.02v1.02h-1.02ZM0 2h1.02v1.02h-1.02ZM4 2h1.02v1.02h-1.02ZM0 3h1.02v1.02h-1.02ZM1 3h1.02v1.02h-1.02ZM2 3h1.02v1.02h-1.02ZM3 3h1.02v1.02h-1.02ZM4 3h1.02v1.02h-1.02ZM0 4h1.02v1.02h-1.02ZM4 4h1.02v1.02h-1.02ZM0 5h1.02v1.02h-1.02ZM4 5h1.02v1.02h-1.02ZM0 6h1.02v1.02h-1.02ZM4 6h1.02v1.02h-1.02ZM6 0h1.02v1.02h-1.02ZM7 0h1.02v1.02h-1.02ZM8 0h1.02v1.02h-1.02ZM9 0h1.02v1.02h-1.02ZM6 1h1.02v1.02h-1.02ZM10 1h1.02v1.02h-1.02ZM6 2h1.02v1.02h-1.02ZM10 2h1.02v1.02h-1.02ZM6 3h1.02v1.02h-1.02ZM7 3h1.02v1.02h-1.02ZM8 3h1.02v1.02h-1.02ZM9 3h1.02v1.02h-1.02ZM6 4h1.02v1.02h-1.02ZM8 4h1.02v1.02h-1.02ZM6 5h1.02v1.02h-1.02ZM9 5h1.02v1.02h-1.02ZM6 6h1.02v1.02h-1.02ZM10 6h1.02v1.02h-1.02ZM13 0h1.02v1.02h-1.02ZM14 0h1.02v1.02h-1.02ZM15 0h1.02v1.02h-1.02ZM16 0h1.02v1.02h-1.02ZM12 1h1.02v1.02h-1.02ZM12 2h1.02v1.02h-1.02ZM12 3h1.02v1.02h-1.02ZM12 4h1.02v1.02h-1.02ZM12 5h1.02v1.02h-1.02ZM13 6h1.02v1.02h-1.02ZM14 6h1.02v1.02h-1.02ZM15 6h1.02v1.02h-1.02ZM16 6h1.02v1.02h-1.02ZM19 0h1.02v1.02h-1.02ZM20 0h1.02v1.02h-1.02ZM21 0h1.02v1.02h-1.02ZM18 1h1.02v1.02h-1.02ZM22 1h1.02v1.02h-1.02ZM18 2h1.02v1.02h-1.02ZM22 2h1.02v1.02h-1.02ZM18 3h1.02v1.02h-1.02ZM19 3h1.02v1.02h-1.02ZM20 3h1.02v1.02h-1.02ZM21 3h1.02v1.02h-1.02ZM22 3h1.02v1.02h-1.02ZM18 4h1.02v1.02h-1.02ZM22 4h1.02v1.02h-1.02ZM18 5h1.02v1.02h-1.02ZM22 5h1.02v1.02h-1.02ZM18 6h1.02v1.02h-1.02ZM22 6h1.02v1.02h-1.02ZM24 0h1.02v1.02h-1.02ZM25 0h1.02v1.02h-1.02ZM26 0h1.02v1.02h-1.02ZM27 0h1.02v1.02h-1.02ZM24 1h1.02v1.02h-1.02ZM28 1h1.02v1.02h-1.02ZM24 2h1.02v1.02h-1.02ZM28 2h1.02v1.02h-1.02ZM24 3h1.02v1.02h-1.02ZM28 3h1.02v1.02h-1.02ZM24 4h1.02v1.02h-1.02ZM28 4h1.02v1.02h-1.02ZM24 5h1.02v1.02h-1.02ZM28 5h1.02v1.02h-1.02ZM24 6h1.02v1.02h-1.02ZM25 6h1.02v1.02h-1.02ZM26 6h1.02v1.02h-1.02ZM27 6h1.02v1.02h-1.02ZM30 0h1.02v1.02h-1.02ZM31 0h1.02v1.02h-1.02ZM32 0h1.02v1.02h-1.02ZM33 0h1.02v1.02h-1.02ZM34 0h1.02v1.02h-1.02ZM30 1h1.02v1.02h-1.02ZM30 2h1.02v1.02h-1.02ZM30 3h1.02v1.02h-1.02ZM31 3h1.02v1.02h-1.02ZM32 3h1.02v1.02h-1.02ZM33 3h1.02v1.02h-1.02ZM30 4h1.02v1.02h-1.02ZM30 5h1.02v1.02h-1.02ZM30 6h1.02v1.02h-1.02ZM31 6h1.02v1.02h-1.02ZM32 6h1.02v1.02h-1.02ZM33 6h1.02v1.02h-1.02ZM34 6h1.02v1.02h-1.02Z"/></defs><use href="#letters" y=".89" fill="#aa23cd"/><use href="#letters" y=".44" fill="#4542bc"/><use href="#letters" fill="url(#shine)"/></svg></h1>
+<div class="heroactions"><button id="shuffle"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" d="M8 8h.1M12 12h.1M16 16h.1"/></svg> Surprise me</button></div></header>
+<main><div class="toolbar"><label><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="search" placeholder="Find a game" aria-label="Find a game"></label>
+<button id="phone" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg> Phone only<span class="switch"></span></button>
+<button id="saved" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg> Favorites</button></div>
+<nav aria-label="Game categories"><button aria-pressed="true">All games</button><button aria-pressed="false">Action</button><button aria-pressed="false">Puzzles</button><button aria-pressed="false">Strategy</button><button aria-pressed="false">Racing</button><button aria-pressed="false">Creative</button><button aria-pressed="false">Sports</button><button aria-pressed="false">Tabletop</button></nav>
+<div class="result"><strong id="count" role="status">15 games</strong><div></div><button id="clear" hidden>Reset filters</button></div>
+<section aria-label="Games"><article data-cat="Action" data-phone="1" style="--accent:#ff76b7">
+<a class="game" href="/bait-switch/" aria-label="Play Bait &amp; Switch">
+<div class="cover"><img src="/img/bait-switch.webp" alt="Two red torpedoes chase a speedboat around a tropical island" width="960" height="540" ></div>
+<div class="meta"><span>Action</span><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Phone</span></div>
+<h2>Bait &amp; Switch</h2></a>
+<button class="fav" aria-label="Favorite Bait &amp; Switch" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg></button>
+<div class="bottom"><button class="about" aria-label="Details for Bait &amp; Switch" aria-expanded="false" aria-controls="info0">Details <span>+</span></button><a class="play" href="/bait-switch/" aria-label="Launch Bait &amp; Switch">▶ Play</a></div>
+<div class="info" id="info0" hidden>Lead homing torpedoes into each other, dodge whirlpools and ram the boss. Spend your winnings on faster boats and permanent upgrades.<p>Drag to steer. Tap Boost to ram.</p></div></article>
+<article data-cat="Action" data-phone="1" style="--accent:#ff76b7">
+<a class="game" href="/hollow-signal/" aria-label="Play Hollow Signal">
+<div class="cover"><img src="/img/hollow-signal.webp" alt="A hooded explorer leaps over a waterfall with a glowing lantern" width="960" height="540" ></div>
+<div class="meta"><span>Action</span><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Phone</span></div>
+<h2>Hollow Signal</h2></a>
+<button class="fav" aria-label="Favorite Hollow Signal" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg></button>
+<div class="bottom"><button class="about" aria-label="Details for Hollow Signal" aria-expanded="false" aria-controls="info1">Details <span>+</span></button><a class="play" href="/hollow-signal/" aria-label="Launch Hollow Signal">▶ Play</a></div>
+<div class="info" id="info1" hidden>Ring the bells in order, switch bridges in midair and outrun the darkness. Can you collect every spark without a retry?<p>Use the arrows and tap Jump twice for a boost.</p></div></article>
+<article data-cat="Puzzles" data-phone="1" style="--accent:#b191ff">
+<a class="game" href="/mind-mix/" aria-label="Play Mind Mix">
+<div class="cover"><img src="/img/mind-mix.webp" alt="A smiling lightbulb fitting puzzle pieces together among letter and number tiles" width="960" height="540" ></div>
+<div class="meta"><span>Puzzles</span><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Phone</span></div>
+<h2>Mind Mix</h2></a>
+<button class="fav" aria-label="Favorite Mind Mix" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg></button>
+<div class="bottom"><button class="about" aria-label="Details for Mind Mix" aria-expanded="false" aria-controls="info2">Details <span>+</span></button><a class="play" href="/mind-mix/" aria-label="Launch Mind Mix">▶ Play</a></div>
+<div class="info" id="info2" hidden>Swipe through word searches, fill mini Sudoku grids, and find matching cards. Finish a Daily Mix to keep your streak going.<p>Tap or swipe to solve each puzzle.</p></div></article>
+<article data-cat="Strategy" data-phone="1" style="--accent:#5de5ef">
+<a class="game" href="https://tonywhite11.github.io/copper-valley/" aria-label="Play Copper Valley">
+<div class="cover"><img src="img/copper-valley.webp" alt="A mud-spattered olive tank powers through a shallow river in a mountain valley" width="960" height="540" ></div>
+<div class="meta"><span>Strategy</span><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Phone</span></div>
+<h2>Copper Valley</h2></a>
+<button class="fav" aria-label="Favorite Copper Valley" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg></button>
+<div class="bottom"><button class="about" aria-label="Details for Copper Valley" aria-expanded="false" aria-controls="info3">Details <span>+</span></button><a class="play" href="https://tonywhite11.github.io/copper-valley/" aria-label="Launch Copper Valley">▶ Play</a></div>
+<div class="info" id="info3" hidden>Command a three-way battle or take the controls of a tank. Capture the bridges, outflank rival crews and spend your winnings on better armor and guns.<p>Use the driving stick or WASD. WebGL 2 required. Turn your phone sideways for more room.</p></div></article>
+<article data-cat="Action" data-phone="0" style="--accent:#ff76b7">
+<a class="game" href="https://tonywhite11.github.io/skyline-swing/" aria-label="Play Skyline Swing">
+<div class="cover"><img src="img/skyline-swing.webp" alt="A masked rooftop runner swings on a cable above a neon city" width="960" height="540" loading="lazy"></div>
+<div class="meta"><span>Action</span><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>Desktop</span></div>
+<h2>Skyline Swing</h2></a>
+<button class="fav" aria-label="Favorite Skyline Swing" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg></button>
+<div class="bottom"><button class="about" aria-label="Details for Skyline Swing" aria-expanded="false" aria-controls="info4">Details <span>+</span></button><a class="play" href="https://tonywhite11.github.io/skyline-swing/" aria-label="Launch Skyline Swing">▶ Play</a></div>
+<div class="info" id="info4" hidden>Swing between skyscrapers, crawl up walls and dive off a giant spire. Rescue people from burning rooftops, chase thief drones and stop getaway cars.<p>Aim with a mouse and hold to swing.</p></div></article>
+<article data-cat="Racing" data-phone="1" style="--accent:#ffbc59">
+<a class="game" href="https://tonywhite11.github.io/slipstream-gp/" aria-label="Play Slipstream GP">
+<div class="cover"><img src="img/slipstream-gp.webp" alt="A red open-wheel race car corners on a rain-soaked night circuit" width="960" height="540" loading="lazy"></div>
+<div class="meta"><span>Racing</span><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Phone</span></div>
+<h2>Slipstream GP</h2></a>
+<button class="fav" aria-label="Favorite Slipstream GP" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg></button>
+<div class="bottom"><button class="about" aria-label="Details for Slipstream GP" aria-expanded="false" aria-controls="info5">Details <span>+</span></button><a class="play" href="https://tonywhite11.github.io/slipstream-gp/" aria-label="Launch Slipstream GP">▶ Play</a></div>
+<div class="info" id="info5" hidden>Open-wheel racing against nine rivals. Draft for speed, manage worn tyres, dive into the pits for repairs and switch to wets when the rain arrives.<p>Tap the steering controls or use the arrow keys. Turn your phone sideways for more room.</p></div></article>
+<article data-cat="Strategy" data-phone="0" style="--accent:#5de5ef">
+<a class="game" href="https://tonywhite11.github.io/paint-and-clash/" aria-label="Play Paint and Clash">
+<div class="cover"><img src="img/paint-and-clash.webp" alt="A sweep of turquoise paint becomes a charging army of tiny knights" width="960" height="540" loading="lazy"></div>
+<div class="meta"><span>Strategy</span><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>Desktop</span></div>
+<h2>Paint and Clash</h2></a>
+<button class="fav" aria-label="Favorite Paint and Clash" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg></button>
+<div class="bottom"><button class="about" aria-label="Details for Paint and Clash" aria-expanded="false" aria-controls="info6">Details <span>+</span></button><a class="play" href="https://tonywhite11.github.io/paint-and-clash/" aria-label="Launch Paint and Clash">▶ Play</a></div>
+<div class="info" id="info6" hidden>Paint knights, wolves, witches and drakes onto a snowy field, press Fight and watch them storm the enemy fort. Survivors come back as veterans.<p>Drag to paint an army, then press Fight.</p></div></article>
+<article data-cat="Strategy" data-phone="0" style="--accent:#5de5ef">
+<a class="game" href="https://tonywhite11.github.io/push-the-line/" aria-label="Play Push the Line">
+<div class="cover"><img src="img/push-the-line.webp" alt="Blue and red miniature armies clash across a glowing front line" width="960" height="540" loading="lazy"></div>
+<div class="meta"><span>Strategy</span><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>Desktop</span></div>
+<h2>Push the Line</h2></a>
+<button class="fav" aria-label="Favorite Push the Line" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg></button>
+<div class="bottom"><button class="about" aria-label="Details for Push the Line" aria-expanded="false" aria-controls="info7">Details <span>+</span></button><a class="play" href="https://tonywhite11.github.io/push-the-line/" aria-label="Launch Push the Line">▶ Play</a></div>
+<div class="info" id="info7" hidden>Command battalions, call in tanks, artillery and airstrikes, and push the glowing front line all the way into the enemy capital.<p>Select a unit and click to move. Use a mouse to pan.</p></div></article>
+<article data-cat="Racing" data-phone="1" style="--accent:#ffbc59">
+<a class="game" href="https://tonywhite11.github.io/MiniCart/" aria-label="Play MiniCart">
+<div class="cover"><img src="img/minicart.webp" alt="A helmeted driver drifts a yellow kart on a hillside racetrack" width="960" height="540" loading="lazy"></div>
+<div class="meta"><span>Racing</span><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Phone</span></div>
+<h2>MiniCart</h2></a>
+<button class="fav" aria-label="Favorite MiniCart" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg></button>
+<div class="bottom"><button class="about" aria-label="Details for MiniCart" aria-expanded="false" aria-controls="info8">Details <span>+</span></button><a class="play" href="https://tonywhite11.github.io/MiniCart/" aria-label="Launch MiniCart">▶ Play</a></div>
+<div class="info" id="info8" hidden>Kart racing against five rivals. Hold drift through corners to charge blue, orange and pink turbos, grab item bubbles and zap the pack.<p>Use touch buttons, keys or a gamepad. Turn your phone sideways for more room.</p></div></article>
+<article data-cat="Creative" data-phone="1" style="--accent:#92ef8e">
+<a class="game" href="https://tonywhite11.github.io/fashion-studio-runway/" aria-label="Play Fashion Studio Runway">
+<div class="cover"><img src="img/fashion-studio-runway.webp" alt="A runway model in a sculptural pink gown under violet spotlights" width="960" height="540" loading="lazy"></div>
+<div class="meta"><span>Creative</span><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Phone</span></div>
+<h2>Fashion Studio Runway</h2></a>
+<button class="fav" aria-label="Favorite Fashion Studio Runway" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg></button>
+<div class="bottom"><button class="about" aria-label="Details for Fashion Studio Runway" aria-expanded="false" aria-controls="info9">Details <span>+</span></button><a class="play" href="https://tonywhite11.github.io/fashion-studio-runway/" aria-label="Launch Fashion Studio Runway">▶ Play</a></div>
+<div class="info" id="info9" hidden>Pick a dress, paint your own design with patterns and stickers, style your model and send her down the runway with music, poses and an announcer.<p>Tap a design to customize it.</p></div></article>
+<article data-cat="Sports" data-phone="0" style="--accent:#e7a4fc">
+<a class="game" href="https://argon-tennis.onrender.com/" aria-label="Play Argon Tennis">
+<div class="cover"><img src="img/argon-tennis.webp" alt="A tennis player hits a forehand on a sunlit blue court" width="960" height="540" loading="lazy"></div>
+<div class="meta"><span>Sports</span><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>Desktop</span></div>
+<h2>Argon Tennis</h2></a>
+<button class="fav" aria-label="Favorite Argon Tennis" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg></button>
+<div class="bottom"><button class="about" aria-label="Details for Argon Tennis" aria-expanded="false" aria-controls="info10">Details <span>+</span></button><a class="play" href="https://argon-tennis.onrender.com/" aria-label="Launch Argon Tennis">▶ Play</a></div>
+<div class="info" id="info10" hidden>Arcade tennis against AI opponents, singles or doubles. Challenge a friend 1v1 online, or use your phone as the racket.<p>Play on a computer. A phone can serve as a racket. The server may take a minute to start.</p></div></article>
+<article data-cat="Tabletop" data-phone="1" style="--accent:#ff9585">
+<a class="game" href="https://chess-wizard.onrender.com/" aria-label="Play Chess Wizard 3D">
+<div class="cover"><img src="img/chess-wizard-3d.webp" alt="A luminous ivory knight faces a black king in a candlelit cathedral" width="960" height="540" loading="lazy"></div>
+<div class="meta"><span>Tabletop</span><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Phone</span></div>
+<h2>Chess Wizard 3D</h2></a>
+<button class="fav" aria-label="Favorite Chess Wizard 3D" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg></button>
+<div class="bottom"><button class="about" aria-label="Details for Chess Wizard 3D" aria-expanded="false" aria-controls="info11">Details <span>+</span></button><a class="play" href="https://chess-wizard.onrender.com/" aria-label="Launch Chess Wizard 3D">▶ Play</a></div>
+<div class="info" id="info11" hidden>Chess in a Gothic cathedral with cinematic captures and shattering stone. Take on a real chess engine or a friend online.<p>Tap or click to move. The server may take a minute to start.</p></div></article>
+<article data-cat="Tabletop" data-phone="1" style="--accent:#ff9585">
+<a class="game" href="https://tonk-game-mu.vercel.app/" aria-label="Play Tonk Royale">
+<div class="cover"><img src="img/tonk-royale.webp" alt="A suited run of royal cards on emerald felt beside a gold crown" width="960" height="540" loading="lazy"></div>
+<div class="meta"><span>Tabletop</span><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Phone</span></div>
+<h2>Tonk Royale</h2></a>
+<button class="fav" aria-label="Favorite Tonk Royale" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg></button>
+<div class="bottom"><button class="about" aria-label="Details for Tonk Royale" aria-expanded="false" aria-controls="info12">Details <span>+</span></button><a class="play" href="https://tonk-game-mu.vercel.app/" aria-label="Launch Tonk Royale">▶ Play</a></div>
+<div class="info" id="info12" hidden>The classic Tonk card game for four. Meld sets and runs, drop with low points, or catch your opponents out.<p>Tap a card to play it.</p></div></article>
+<article data-cat="Creative" data-phone="1" style="--accent:#92ef8e">
+<a class="game" href="https://tonywhite11.github.io/number-bloom/" aria-label="Play Number Bloom">
+<div class="cover"><img src="img/number-bloom.webp" alt="A brush fills in a peacock paint-by-numbers illustration" width="960" height="540" loading="lazy"></div>
+<div class="meta"><span>Creative</span><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Phone</span></div>
+<h2>Number Bloom</h2></a>
+<button class="fav" aria-label="Favorite Number Bloom" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg></button>
+<div class="bottom"><button class="about" aria-label="Details for Number Bloom" aria-expanded="false" aria-controls="info13">Details <span>+</span></button><a class="play" href="https://tonywhite11.github.io/number-bloom/" aria-label="Launch Number Bloom">▶ Play</a></div>
+<div class="info" id="info13" hidden>Tap a colour, fill its numbered spaces and watch a picture bloom. Paint 24 detailed illustrations, or turn any photo of your own into a picture to paint.<p>Tap to paint. Photos stay on your device.</p></div></article>
+<article data-cat="Sports" data-phone="1" style="--accent:#e7a4fc">
+<a class="game" href="https://tonywhite11.github.io/tumble-bowl/" aria-label="Play Tumble Bowl">
+<div class="cover"><img src="img/tumble-bowl.webp" alt="A football runner dives for the end zone as a defender tumbles behind" width="960" height="540" loading="lazy"></div>
+<div class="meta"><span>Sports</span><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Phone</span></div>
+<h2>Tumble Bowl</h2></a>
+<button class="fav" aria-label="Favorite Tumble Bowl" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg></button>
+<div class="bottom"><button class="about" aria-label="Details for Tumble Bowl" aria-expanded="false" aria-controls="info14">Details <span>+</span></button><a class="play" href="https://tonywhite11.github.io/tumble-bowl/" aria-label="Launch Tumble Bowl">▶ Play</a></div>
+<div class="info" id="info14" hidden>Arcade football where every tackle sends players tumbling. Break away on a run, play 7-on-7, or take on the full 11-on-11 league with kickoffs, field goals and a final.<p>Use the touch stick and action button, or arrows and Space. Turn your phone sideways for more room.</p></div></article></section>
+<div id="empty" hidden><h2>No games found</h2><p id="explain"></p><button id="reset">Show all games</button></div>
+<footer>Free to play &nbsp; ✦ &nbsp; No sign-up &nbsp; ✦ &nbsp; <a href="https://github.com/tonywhite11?tab=repositories">GitHub</a></footer></main>
+<script>const one=id=>document.getElementById(id),cards=[...document.querySelectorAll('article')],categories=[...document.querySelectorAll('nav button')];
+let favorites=new Set(),category=0,phone=false,saved=false;
+try{favorites=new Set(JSON.parse(localStorage.arcadeHearts||'[]'));const f=JSON.parse(sessionStorage.arcadeFilters||'{}');category=f.category||0;phone=!!f.phone;saved=!!f.saved;one('search').value=f.q||''}catch{}
+const pressed=(b,on)=>b.setAttribute('aria-pressed',String(on));
+function render(){
+ const q=one('search').value.trim().toLowerCase();
+ pressed(one('phone'),phone);pressed(one('saved'),saved);categories.forEach((b,i)=>pressed(b,i===category));
+ let n=0;
+ for(const card of cards){
+ const heart=favorites.has(card.querySelector('.game').pathname+card.querySelector('.game').hostname);
+ pressed(card.querySelector('.fav'),heart);
+ card.hidden=!!((phone&&card.dataset.phone!=='1')||(saved&&!heart)||(category&&card.dataset.cat!==categories[category].textContent)||!card.querySelector('h2').textContent.toLowerCase().includes(q));
+ if(!card.hidden)n++
+ }
+ document.querySelector('section').classList.toggle('single',n===1);one('count').textContent=n+(phone?' phone':'')+(n===1?' game':' games');
+ one('clear').hidden=!(phone||category||q||saved);one('empty').hidden=n!==0;one('shuffle').disabled=!n;
+ one('explain').textContent=saved&&!favorites.size?'Tap the heart on any game to save it here.':'Try another category or clear your search.';
+ try{sessionStorage.arcadeFilters=JSON.stringify({category,phone,saved,q:one('search').value})}catch{}
 }
-.wrap{max-width:1180px;margin:0 auto;padding:56px 24px 40px}
-header{text-align:center;margin-bottom:44px}
-.logo{display:inline-flex;gap:6px;margin-bottom:18px}
-.logo i{width:14px;height:14px;border-radius:4px;display:block}
-h1{font-size:clamp(40px,7vw,72px);line-height:1;letter-spacing:-.03em;font-weight:900;
-   background:linear-gradient(90deg,var(--sw),var(--pc) 35%,var(--gp) 70%,#ffc34a);
-   -webkit-background-clip:text;background-clip:text;color:transparent}
-.tag{margin-top:14px;color:var(--dim);font-size:clamp(16px,2.2vw,20px)}
-.pills{margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.pill{border:1px solid var(--line);background:#ffffff08;border-radius:99px;padding:5px 12px;font-size:13px;color:var(--dim)}
-
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
-@media(max-width:820px){.grid{grid-template-columns:1fr}}
-.card{
-  --c:#fff;position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;
-  overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit;
-  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+for(const card of cards){
+ const a=card.querySelector('.game'),key=a.pathname+a.hostname,details=card.querySelector('.about'),info=card.querySelector('.info');
+ card.querySelector('.fav').onclick=()=>{if(favorites.has(key))favorites.delete(key);else favorites.add(key);try{localStorage.arcadeHearts=JSON.stringify([...favorites])}catch{}render()};
+ details.onclick=()=>{info.hidden=!info.hidden;details.setAttribute('aria-expanded',String(!info.hidden));details.querySelector('span').textContent=info.hidden?'+':'−'}
 }
-.card:hover,.card:focus-visible{transform:translateY(-4px);border-color:var(--c);
-  box-shadow:0 18px 40px -18px var(--c),0 0 0 1px var(--c) inset;outline:none}
-.shot{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
-.shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
-.card:hover .shot img{transform:scale(1.05)}
-.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--panel) 0%,transparent 45%)}
-.genre{position:absolute;top:12px;left:12px;z-index:1;background:#000a;backdrop-filter:blur(6px);
-  border:1px solid #ffffff22;color:#fff;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
-  padding:4px 10px;border-radius:99px}
-.genre b{color:var(--c)}
-.body{padding:4px 22px 22px;display:flex;flex-direction:column;gap:12px;flex:1}
-h2{font-size:28px;letter-spacing:-.02em;line-height:1.1}
-.desc{color:var(--dim)}
-ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-li{font-size:13px;background:#ffffff0a;border:1px solid var(--line);border-radius:8px;padding:3px 9px;color:#cfd5f2}
-.foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:6px}
-.ctl{font-size:13px;color:var(--dim)}
-.ctl span{display:block;color:#c7cdea}
-.play{flex:none;background:var(--c);color:#0b0d16;font-weight:800;font-size:16px;padding:11px 22px;border-radius:12px;
-  display:inline-flex;align-items:center;gap:8px}
-.play svg{width:14px;height:14px}
-
-.how{margin-top:48px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-@media(max-width:820px){.how{grid-template-columns:1fr}}
-.how div{background:#ffffff06;border:1px solid var(--line);border-radius:14px;padding:18px}
-.how h3{font-size:16px;margin-bottom:4px}
-.how p{color:var(--dim);font-size:14px}
-footer{margin-top:40px;text-align:center;color:#6c7499;font-size:13px}
-footer a{color:var(--dim)}
-.shot.art .genre{top:auto;bottom:8px;max-width:calc(100% - 24px)}
-@media(max-width:480px){.shot.art .genre{font-size:10px;letter-spacing:.04em;left:9px;padding:5px 9px}}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <div class="logo" aria-hidden="true">
-      <i style="background:var(--sw)"></i><i style="background:var(--gp)"></i><i style="background:var(--pc)"></i><i style="background:var(--pl)"></i><i style="background:var(--fs)"></i><i style="background:var(--mc)"></i>
-    </div>
-    <h1>Arcade</h1>
-    <p class="tag">Fifteen free games that run right in your browser.</p>
-    <div class="pills"><span class="pill">No download</span><span class="pill">No sign-up</span><span class="pill">Progress saves automatically</span></div>
-  </header>
-
-  <main class="grid">
-    <a class="card" style="--c:#62e7d8" href="/bait-switch/">
-      <div class="shot">
-        <img src="/img/bait-switch.webp" alt="Two red torpedoes chase a speedboat around a tropical island">
-        <span class="genre"><b>Action</b> &middot; Survival</span>
-      </div>
-      <div class="body">
-        <h2>Bait &amp; Switch</h2>
-        <p class="desc">Lead homing torpedoes into each other, dodge whirlpools and ram the boss. Spend your winnings on faster boats and permanent upgrades.</p>
-        <ul><li>4 boats</li><li>Daily challenge</li><li>Boss battles</li></ul>
-        <div class="foot">
-          <p class="ctl">Drag to steer &middot; Tap Boost<span>Keyboard: arrows and Space</span></p>
-          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
-        </div>
-      </div>
-    </a>
-    <a class="card" style="--c:#ffca77" href="/hollow-signal/">
-      <div class="shot">
-        <img src="/img/hollow-signal.webp" alt="A hooded explorer leaps over a waterfall with a glowing lantern">
-        <span class="genre" style="top:auto;bottom:8px"><b>Adventure</b> &middot; Platformer</span>
-      </div>
-      <div class="body">
-        <h2>Hollow Signal</h2>
-        <p class="desc">Ring the bells in order, switch bridges in midair and outrun the darkness. Can you collect every spark without a retry?</p>
-        <ul><li>3 challenge trails</li><li>9 stars</li><li>Full course</li></ul>
-        <div class="foot">
-          <p class="ctl">Tap or use arrow keys<span>Jump twice for a boost</span></p>
-          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
-        </div>
-      </div>
-    </a>
-    <a class="card" style="--c:#ffcf77" href="/mind-mix/">
-      <div class="shot">
-        <img src="/img/mind-mix.webp" alt="A smiling lightbulb fitting puzzle pieces together among letter and number tiles">
-        <span class="genre"><b>Puzzles</b> · Daily</span>
-      </div>
-      <div class="body">
-        <h2>Mind Mix</h2>
-        <p class="desc">Swipe through word searches, fill mini Sudoku grids, and find matching cards. Finish a Daily Mix to keep your streak going.</p>
-        <ul><li>Daily streaks</li><li>Three difficulties</li><li>Touch controls</li></ul>
-        <div class="foot">
-          <p class="ctl">Tap or swipe to play<span>Phone, tablet, and desktop</span></p>
-          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
-        </div>
-      </div>
-    </a>
-
-    <a class="card" style="--c:#f4b763" href="https://tonywhite11.github.io/copper-valley/">
-      <div class="shot art"><img src="img/copper-valley.webp" alt="A mud-spattered olive tank powers through a shallow river in a mountain valley" loading="lazy" decoding="async"><span class="genre"><b>3D</b> · Strategy</span></div>
-      <div class="body">
-        <h2>Copper Valley</h2>
-        <p class="desc">Command a three-way battle or take the controls of a tank. Capture the bridges, outflank rival crews and spend your winnings on better armor and guns.</p>
-        <ul><li>6 scenarios</li><li>4 tanks</li><li>Garage upgrades</li></ul>
-        <div class="foot">
-          <p class="ctl">T to drive, WASD to steer, click to fire<span>Desktop recommended · WebGL 2</span></p>
-          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
-        </div>
-      </div>
-    </a>
-
-    <a class="card" style="--c:var(--sw)" href="https://tonywhite11.github.io/skyline-swing/">
-      <div class="shot art"><img src="img/skyline-swing.webp" alt="A masked rooftop runner swings on a cable above a neon city" loading="lazy" decoding="async"><span class="genre"><b>3D</b> · Action</span></div>
-      <div class="body">
-        <h2>Skyline Swing</h2>
-        <p class="desc">Swing between skyscrapers, crawl up walls and dive off a giant spire. Rescue people from burning rooftops, chase thief drones and stop getaway cars.</p>
-        <ul><li>12 city missions</li><li>2 timed courses</li><li>Ranks &amp; powers</li><li>40 rooftop tokens</li></ul>
-        <div class="foot">
-          <p class="ctl">Mouse to steer, hold click to swing<span>Desktop · mouse needed</span></p>
-          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
-        </div>
-      </div>
-    </a>
-
-    <a class="card" style="--c:var(--gp)" href="https://tonywhite11.github.io/slipstream-gp/">
-      <div class="shot art"><img src="img/slipstream-gp.webp" alt="A red open-wheel race car corners on a rain-soaked night circuit" loading="lazy" decoding="async"><span class="genre"><b>3D</b> · Racing</span></div>
-      <div class="body">
-        <h2>Slipstream GP</h2>
-        <p class="desc">Open-wheel racing against nine rivals. Draft for speed, manage worn tyres, dive into the pits for repairs and switch to wets when the rain arrives.</p>
-        <ul><li>4 circuits</li><li>Championship</li><li>Changing weather</li><li>Ghost time trial</li></ul>
-        <div class="foot">
-          <p class="ctl">Arrow keys to steer, assisted by default<span>Desktop · keyboard needed</span></p>
-          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
-        </div>
-      </div>
-    </a>
-
-    <a class="card" style="--c:var(--pc)" href="https://tonywhite11.github.io/paint-and-clash/">
-      <div class="shot art"><img src="img/paint-and-clash.webp" alt="A sweep of turquoise paint becomes a charging army of tiny knights" loading="lazy" decoding="async"><span class="genre"><b>2D</b> · Strategy</span></div>
-      <div class="body">
-        <h2>Paint and Clash</h2>
-        <p class="desc">Paint knights, wolves, witches and drakes onto a snowy field, press Fight and watch them storm the enemy fort. Survivors come back as veterans.</p>
-        <ul><li>13 unit types</li><li>12-region campaign</li><li>Boss battles</li><li>Sandbox</li></ul>
-        <div class="foot">
-          <p class="ctl">Drag to paint, then press Fight<span>Mouse or trackpad</span></p>
-          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
-        </div>
-      </div>
-    </a>
-
-    <a class="card" style="--c:var(--pl)" href="https://tonywhite11.github.io/push-the-line/">
-      <div class="shot art"><img src="img/push-the-line.webp" alt="Blue and red miniature armies clash across a glowing front line" loading="lazy" decoding="async"><span class="genre"><b>2D</b> · War</span></div>
-      <div class="body">
-        <h2>Push the Line</h2>
-        <p class="desc">Command battalions, call in tanks, artillery and airstrikes, and push the glowing front line all the way into the enemy capital.</p>
-        <ul><li>Battalions you command</li><li>Towns to capture</li><li>Upgrades</li><li>Endless campaign</li></ul>
-        <div class="foot">
-          <p class="ctl">Click to select, click to move<span>Mouse or trackpad</span></p>
-          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
-        </div>
-      </div>
-    </a>
-    <a class="card" style="--c:var(--mc)" href="https://tonywhite11.github.io/MiniCart/">
-      <div class="shot art"><img src="img/minicart.webp" alt="A helmeted driver drifts a yellow kart on a hillside racetrack" loading="lazy" decoding="async"><span class="genre"><b>3D</b> · Kart racing</span></div>
-      <div class="body">
-        <h2>MiniCart</h2>
-        <p class="desc">Kart racing against five rivals. Hold drift through corners to charge blue, orange and pink turbos, grab item bubbles and zap the pack.</p>
-        <ul><li>3 worlds</li><li>Drift turbos</li><li>5 items</li><li>4 difficulty levels</li></ul>
-        <div class="foot">
-          <p class="ctl">Keys, touch buttons or gamepad<span>PC, phones and iPad</span></p>
-          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
-        </div>
-      </div>
-    </a>
-
-    <a class="card" style="--c:var(--fs)" href="https://tonywhite11.github.io/fashion-studio-runway/">
-      <div class="shot art"><img src="img/fashion-studio-runway.webp" alt="A runway model in a sculptural pink gown under violet spotlights" loading="lazy" decoding="async"><span class="genre"><b>3D</b> · Dress-up</span></div>
-      <div class="body">
-        <h2>Fashion Studio Runway</h2>
-        <p class="desc">Pick a dress, paint your own design with patterns and stickers, style your model and send her down the runway with music, poses and an announcer.</p>
-        <ul><li>14 dresses</li><li>21 patterns</li><li>46 stickers</li><li>8 runway stages</li></ul>
-        <div class="foot">
-          <p class="ctl">Tap or click to design<span>PC, phones and iPad</span></p>
-          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
-        </div>
-      </div>
-    </a>
-    <a class="card" style="--c:var(--at)" href="https://argon-tennis.onrender.com/">
-      <div class="shot art"><img src="img/argon-tennis.webp" alt="A tennis player hits a forehand on a sunlit blue court" loading="lazy" decoding="async"><span class="genre"><b>3D</b> · Sports</span></div>
-      <div class="body">
-        <h2>Argon Tennis</h2>
-        <p class="desc">Arcade tennis against AI opponents, singles or doubles. Challenge a friend 1v1 online, or use your phone as the racket.</p>
-        <ul><li>Singles &amp; doubles</li><li>Online 1v1</li><li>Phone as a racket</li></ul>
-        <div class="foot">
-          <p class="ctl">May take a minute to wake up<span>Computer · phone controller</span></p>
-          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
-        </div>
-      </div>
-    </a>
-
-    <a class="card" style="--c:var(--cw)" href="https://chess-wizard.onrender.com/">
-      <div class="shot art"><img src="img/chess-wizard-3d.webp" alt="A luminous ivory knight faces a black king in a candlelit cathedral" loading="lazy" decoding="async"><span class="genre"><b>3D</b> · Chess</span></div>
-      <div class="body">
-        <h2>Chess Wizard 3D</h2>
-        <p class="desc">Chess in a Gothic cathedral with cinematic captures and shattering stone. Take on a real chess engine or a friend online.</p>
-        <ul><li>Novice &amp; GrandMaster AI</li><li>Online tables</li><li>4 camera views</li></ul>
-        <div class="foot">
-          <p class="ctl">May take a minute to wake up<span>Mouse or touch</span></p>
-          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
-        </div>
-      </div>
-    </a>
-
-    <a class="card" style="--c:var(--tk)" href="https://tonk-game-mu.vercel.app/">
-      <div class="shot art"><img src="img/tonk-royale.webp" alt="A suited run of royal cards on emerald felt beside a gold crown" loading="lazy" decoding="async"><span class="genre"><b>Cards</b> · Multiplayer</span></div>
-      <div class="body">
-        <h2>Tonk Royale</h2>
-        <p class="desc">The classic Tonk card game for four. Meld sets and runs, drop with low points, or catch your opponents out.</p>
-        <ul><li>4-player online</li><li>Practice vs bots</li><li>House rules</li></ul>
-        <div class="foot">
-          <p class="ctl">Click to play cards<span>Computer, phone or tablet</span></p>
-          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
-        </div>
-      </div>
-    </a>
-    <a class="card" style="--c:var(--nb)" href="https://tonywhite11.github.io/number-bloom/">
-      <div class="shot art"><img src="img/number-bloom.webp" alt="A brush fills in a peacock paint-by-numbers illustration" loading="lazy" decoding="async"><span class="genre"><b>Paint by numbers</b> · Relaxing</span></div>
-      <div class="body">
-        <h2>Number Bloom</h2>
-        <p class="desc">Tap a colour, fill its numbered spaces and watch a picture bloom. Paint 24 detailed illustrations, or turn any photo of your own into a picture to paint.</p>
-        <ul><li>24 pictures</li><li>Your own photos</li><li>Hints on or off</li></ul>
-        <div class="foot">
-          <p class="ctl">Tap to paint<span>Phone, tablet or computer · photos stay on your device</span></p>
-          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
-        </div>
-      </div>
-    </a>
-    <a class="card" style="--c:var(--tb)" href="https://tonywhite11.github.io/tumble-bowl/">
-      <div class="shot art"><img src="img/tumble-bowl.webp" alt="A football runner dives for the end zone as a defender tumbles behind" loading="lazy" decoding="async"><span class="genre"><b>Football</b> · Ragdoll sports</span></div>
-      <div class="body">
-        <h2>Tumble Bowl</h2>
-        <p class="desc">Arcade football where every tackle sends players tumbling. Break away on a run, play 7-on-7, or take on the full 11-on-11 league with kickoffs, field goals and a final.</p>
-        <ul><li>Three modes</li><li>Steer + one button</li><li>League and final</li></ul>
-        <div class="foot">
-          <p class="ctl">Arrows and Space<span>Computer, phone or tablet</span></p>
-          <span class="play">Play <svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg></span>
-        </div>
-      </div>
-    </a>
-  </main>
-
-  <section class="how">
-    <div><h3>Play instantly</h3><p>Every game loads straight in the browser. Nothing to install and no account to make.</p></div>
-    <div><h3>Your progress stays</h3><p>Unlocks, best times and campaigns are saved in your browser, so you can pick up where you left off.</p></div>
-    <div><h3>Computer, phone or iPad</h3><p>MiniCart, Fashion Studio Runway, Number Bloom, Tumble Bowl, Chess Wizard 3D and Tonk Royale work on phones and tablets too. Skyline Swing and Slipstream GP need a computer with a mouse or keyboard.</p></div>
-  </section>
-
-  <footer>All fifteen games are original. Source on <a href="https://github.com/tonywhite11?tab=repositories">GitHub</a>.</footer>
-</div>
-</body>
-</html>
+categories.forEach((b,i)=>b.onclick=()=>{category=i;render()});
+one('search').oninput=render;
+one('phone').onclick=()=>{phone=!phone;render()};
+one('saved').onclick=()=>{saved=!saved;render()};
+one('clear').onclick=one('reset').onclick=()=>{category=0;phone=saved=false;one('search').value='';render()};
+one('shuffle').onclick=()=>{const choices=cards.filter(c=>!c.hidden);if(choices.length)choices[Math.floor(Math.random()*choices.length)].querySelector('.game').click()};
+render();</script></body></html>
