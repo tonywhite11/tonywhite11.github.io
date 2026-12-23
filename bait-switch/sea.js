@@ -1,0 +1,271 @@
+'use strict';
+const $=id=>document.getElementById(id),c=document.querySelector('canvas'),g=c.getContext('2d'),tau=Math.PI*2,rand=random,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),keys=new Set();
+let W,H,scale,mode='intro',clock=0,t=0,last=0,p,rocks,fish,loot,fx,warnings,marks,stage,points,kills,total,quota,spawn,drop,barrage,combo,chain,shake,stick,ac,sound=true,best=0,record=1,mods,run=0;
+try{best=Number(localStorage.baitBest)||0;record=Number(localStorage.baitStage)||1}catch{}
+const boats=[
+ ['Marlin',0,141,4,.40,'#ff9429','Balanced • coins cut boost cooldown'],
+ ['Mako',65,171,4.5,.52,'#6dffca','Fast • longer ram'],
+ ['Orca',125,129,3.9,.38,'#aa91ff','Heavy • blocks one hit per wave'],
+ ['Wisp',190,154,3,.31,'#ff65bb','Agile • escapes whirlpools']
+];
+const gear=['Turbo','Magnet','Ram'];
+let saveData={cash:0,owned:[0],ship:0,lv:[0,0,0],day:'',high:0,won:false},stored=true;
+try{Object.assign(saveData,JSON.parse(localStorage.baitPort||'{}'))}catch{}
+let kind='chase',ship=0,earned=0,seed=1,dayKey,mission,wonNow=false,foe,mines=[],vortex,storm,warning,armored,practice=false;
+function persist(){try{localStorage.baitPort=JSON.stringify(saveData)}catch{stored=false}}
+function credit(n){if(kind==='practice')return;earned+=n;saveData.cash+=n;persist()}
+function dailyDate(){
+ const d=new Date(),number=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
+ if(saveData.day!==number){saveData.day=number;saveData.high=0;saveData.won=false;persist()}
+ dayKey=number;mission=number%3
+}
+function random(){if(kind!=='daily')return Math.random();seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function link(name,fn){const b=document.createElement('button');b.textContent=name;b.onclick=fn;$('links').append(b)}
+function home(){
+ kind='chase';dailyDate();ship=saveData.ship;reset();
+ menu('intro','BEST '+best+'   /   WAVE '+record+'   /   '+saveData.cash+' CR','BAIT <em>&</em><br>SWITCH','Drag to steer. Lure torpedoes into islands or each other. <b>Boost</b> to ram enemies.','Coins recharge boost. Arrows and Space on desktop.','Chase • '+boats[ship][0],()=>start());
+ link('Daily '+(saveData.won?'✓':''),dailyMenu);link('Boatyard',yard);link('Boss drill',drill)
+}
+function drill(){menu('drill','PRACTICE • NO SCORES OR CREDITS','IRON<em>JAW</em>','<b>Boost through the gunship</b> or lure its torpedoes back into its hull. Dodge the red mortar circles.','A boss guards every fifth wave.','Fight boss',()=>start('practice'),'Back',home)}
+const targetCount=w=>4+w;
+function dailyMenu(){
+ dailyDate();menu('daily','DAILY • BEST '+saveData.high+(saveData.won?' • CLEARED':''),'TIDE <em>RUN</em>',[
+ 'Clear wave 3. Dodge mines and wreck '+targetCount(3)+' targets.',
+ 'Clear wave 4. Outrun the storm and wreck '+targetCount(4)+' targets.',
+ 'Sink Ironjaw in a single boss wave. Boost through its hull.'
+ ][mission]+'<br><b>Stock Marlin • same opening each try</b>',saveData.won?'Bonus earned. Beat your daily best.':'First clear pays 75 extra credits. Resets at local midnight.','Play daily',()=>start('daily'),'Back',home)
+}
+function yard(){
+ const d=saveData;
+ menu('yard',d.cash+' CREDITS','BOAT<em>YARD</em>','',stored?'Earn 3 per wreck, 5 per coin and 15 per clear.':'Storage unavailable • session only','Back',home);
+ const box=$('copy');
+ function row(label,sub,price,fn,disabled){
+ const el=document.createElement('span');el.className='row';el.innerHTML='<span><b>'+label+'</b><br>'+sub+'</span>';const btn=document.createElement('button');
+ btn.textContent=price;btn.disabled=disabled;btn.onclick=fn;el.append(btn);box.append(el)
+ }
+ boats.forEach(([name,cost,v,cd,duration,col,desc],i)=>{
+ const owned=d.owned.includes(i);
+ row(name,desc,owned?d.ship===i?'Active':'Equip':cost+' CR',()=>{if(!owned){if(d.cash<cost)return;d.cash-=cost;d.owned.push(i)}d.ship=i;persist();yard()},owned?d.ship===i:d.cash<cost)
+ });
+ gear.forEach((name,i)=>{const lv=d.lv[i],price=35+lv*45;
+ row(name+' '+lv+'/3',['−0.25s recharge','+16 pickup range','+0.06s boost'][i],lv>=3?'Max':price+' CR',()=>{if(lv>=3||d.cash<price)return;d.cash-=price;d.lv[i]++;persist();yard()},lv>=3||d.cash<price)})
+}
+function fleet(){
+ const boss=stage%5===0;
+ armored=ship===2;storm=stage%5===4||stage>=7;
+ vortex=stage>=3&&!boss?{x:W*.5,y:H*.72}:null;
+ mines=[];if(stage>=2&&!boss)for(const [x,y] of [[.31,.52],[.69,.49],[.49,.24]].slice(0,Math.min(stage-1,3)))mines.push({x:x*W,y:y*H});
+ const hp=boss?Math.min(9,3+stage/5):1;
+ foe=stage>=2?{boss,x:W*.5,y:H*.18,r:boss?28:15,hp,max:hp,fire:2.6,guard:0,a:0}:null;
+ if(boss){rocks=rocks.slice(0,3);spawn=1.5}
+ warning=boss?'BOOST INTO THE BOSS':stage===2?'Ram the gunboat • avoid mines':storm?'Storm gusts push sideways':vortex?'Whirlpool! Boost to escape':''
+}
+function damage(){
+ const f=foe;if(!f||f.guard>0||f.hp<=0)return;
+ f.guard=.72;f.hp--;burst(f,'#ffbb4e',22);tone(190,47,.23);shake=6;points+=200;
+ if(!f.hp){burst(f,'#ff6230',55);kills++;total++;points+=f.boss?1500:250;credit(f.boss?35:8);float(f,f.boss?'BOSS DOWN!':'GUNBOAT DOWN');if(!f.boss)foe=null}
+}
+function fleetTick(dt){
+ if(storm&&p.dash<=0)p.x=clamp(p.x+35*Math.sin(t*1.7)*dt,13,W-13);
+ if(vortex&&ship!==3&&p.dash<=0){
+ const d=dist(p,vortex),pull=Math.max(0,1-d/94)*dt;
+ p.x+=(vortex.x-p.x)*pull*3;p.y+=(vortex.y-p.y)*pull*3;
+ if(d<16)hit(vortex)
+ }
+ for(const m of mines){
+ const a=fish.find(a=>!a.dead&&dist(a,m)<18);
+ if(a||dist(p,m)<21){m.dead=true;burst(m,'#ff842f',22);if(a)wreck(a);if(dist(p,m)<35&&p.dash<=0)hit(m)}
+ }
+ mines=mines.filter(m=>!m.dead);
+ if(!foe||mode!=='play')return;
+ const f=foe;f.guard-=dt;
+ const angle=Math.atan2(p.y-f.y,p.x-f.x);
+ f.a=angle;
+ if(f.boss){f.x=W*(.5+.28*Math.sin(t*(.88+Math.min(.45,(stage-5)*.035))));f.y=H*(.28-.10*Math.cos(t*1.3))}
+ else{f.x+=Math.cos(angle)*70*dt;f.y+=Math.sin(angle)*70*dt}
+ for(const r of rocks)if(dist(f,r)<r.r+f.r){const a=Math.atan2(f.y-r.y,f.x-r.x);f.x=r.x+Math.cos(a)*(r.r+f.r);f.y=r.y+Math.sin(a)*(r.r+f.r)}
+ if((f.fire-=dt)<=0){
+ f.fire=f.boss?Math.max(1.85,3.15-stage*.05):3.7;
+ if(f.boss&&stage>=10)marks.push({x:clamp(p.x+Math.cos(p.a)*95,20,W-20),y:clamp(p.y+Math.sin(p.a)*95,72,H-75),wait:1.75});
+ if(dist(f,p)>112)fish.push({x:f.x,y:f.y,a:angle,age:0,fast:false,from:true});
+ else marks.push({x:p.x,y:p.y,wait:1.75})
+ }
+ if(dist(p,f)<f.r+13){if(p.dash>0)damage();else hit(f)}
+ if(!foe)return;
+ for(const a of fish)if(!a.dead&&(!a.from||a.age>.68)&&dist(a,f)<f.r+7){wreck(a);damage();if(!foe||!f.hp)break}
+}
+function fleetDraw(){
+ if(storm){g.fillStyle='#14214955';g.fillRect(0,0,W,H);g.strokeStyle='#a7deff66';g.lineWidth=1;g.beginPath();for(let i=0;i<80;i++){const x=(i*137+clock*95)%W,y=(i*91+clock*420)%H;g.moveTo(x,y);g.lineTo(x-5,y-17)}g.stroke()}
+ if(vortex){g.save();g.translate(vortex.x,vortex.y);circle(0,0,44,'#26237765');for(let i=0;i<5;i++){g.strokeStyle='#a699ffbb';g.lineWidth=3;g.beginPath();g.arc(0,0,9+i*8,clock*3+i,clock*3+i+4);g.stroke()}g.restore()}
+ for(const m of mines){g.save();g.translate(m.x,m.y);ring(0,0,17+2*Math.sin(t*5),'#ff7865aa');for(let i=0;i<4;i++){g.rotate(Math.PI/4);g.fillStyle='#142137';g.fillRect(-2,-14,4,28)}circle(0,0,10,'#19263b');circle(0,0,5,'#ff5745');g.restore()}
+ if(foe){
+ const f=foe;g.save();g.translate(f.x,f.y);g.rotate(f.a);if(f.boss)g.scale(1.8,1.8);
+ poly('#061b30',23,0,9,-14,-19,-13,-19,13,9,14);poly(f.guard>0?'#fffbc9':'#be3a50',20,0,7,-11,-16,-10,-16,10,7,11);
+ poly('#243351',14,0,5,-8,-12,-7,-12,7,5,8);g.fillStyle='#ffb15a';g.fillRect(-10,-5,4,10);circle(5,0,6,'#9aa6b9');g.fillStyle='#132333';g.fillRect(6,-2,17,4);g.restore();
+ if(f.boss){g.fillStyle='#16223d';g.fillRect(f.x-35,f.y-42,70,7);g.fillStyle='#ff7857';g.fillRect(f.x-35,f.y-42,70*f.hp/f.max,7)}
+ }
+ if(armored)ring(p.x,p.y,24,'#afabff');
+ if(t<3&&warning&&mode==='play')text(W/2,H-92,warning,'#fffadd',14)
+}
+
+function size(){
+ const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio,2),w=W,h=H;
+ c.width=r.width*d;c.height=r.height*d;scale=Math.min(r.width/380,r.height/530);W=r.width/scale;H=r.height/scale;
+ if(p){for(const a of [p,...rocks,...fish,...warnings,...marks,...loot,...mines,...[vortex,foe].filter(Boolean)]){a.x*=W/w;a.y*=H/h}fx=[];stick=null}
+}
+size();new ResizeObserver(size).observe(c);
+function tone(f,end,len=.15,type='triangle'){
+ if(!sound)return;try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume();const v=ac.createGain(),o=ac.createOscillator();o.type=type;o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(end,ac.currentTime+len);v.gain.value=.12;v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+len);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+len)}catch{}
+}
+function hud(){
+ $('score').textContent=points.toLocaleString();$('wave').textContent='WAVE '+stage+ (combo>1&&chain>0?'   ×'+combo:'');
+ $('hp').textContent='♥'.repeat(Math.max(0,p.hp))+'♡'.repeat(3-Math.max(0,p.hp));$('goal').textContent=foe?.boss?'Boss '+foe.hp+' / '+foe.max:kills+' / '+quota+' wrecked';
+ document.querySelector('i').style.width=100*(1-p.cd/mods.delay)+'%';$('boost').disabled=p.cd>0||mode!=='play'
+}
+function menu(m,label,title,copy,tip,action,fn,other,fn2){
+ $('links').innerHTML='';document.querySelector('section').className=m;
+ mode=m;stick=null;keys.clear();$('overlay').hidden=false;$('label').textContent=label;$('title').innerHTML=title;$('copy').innerHTML=copy;$('tip').textContent=tip;
+ $('go').textContent=action;$('go').onclick=fn;$('alt').hidden=!other;if(other){$('alt').textContent=other;$('alt').onclick=fn2}if(['reward','end','pause'].includes(m))link('Home',home);document.querySelector('section').scrollTop=0;hud()
+}
+function resume(){mode='play';last=0;$('overlay').hidden=true;tone(310,700);hud()}
+function pause(){if(mode==='play')menu('pause','WAVE '+stage,'TIME OUT','Drag anywhere or use arrow keys to steer. <b>Boost</b> or Space smashes through torpedoes.','Reefs stop torpedoes. You can slide along their edges.','Resume',resume,'Restart run',()=>start(kind))}
+function wave(){
+ fish=[];warnings=[];loot=[];marks=[];fx=[];p.x=W*.5;p.y=H*.61;p.a=-Math.PI/2;p.cd=0;p.dash=0;p.safe=1;spawn=.25;drop=3;barrage=4;t=0;kills=0;combo=0;chain=0;shake=0;quota=targetCount(stage);
+ const flip=stage%2?.0:1;
+ rocks=[[.21,.32,34],[.79,.67,31],[.25,.78,23],[.75,.22,24]].map(([x,y,r],i)=>({x:W*(flip?1-x:x),y:H*(y+(stage>1?(rand()-.5)*.09:0)),r,i}));
+ if(stage>=3)rocks.push({x:W*.5,y:H*.37,r:25,i:4});
+ loot.push({x:W*.5,y:H*.39,r:9,kind:'coin'});if(stage>=3)loot[0].x=W*.35;
+ fleet();hud()
+}
+function reset(){stage=1;points=total=0;const l=kind==='daily'?[0,0,0]:saveData.lv;mods={delay:boats[ship][3]-.25*l[0],magnet:32+l[1]*16,duration:boats[ship][4]+.06*l[2],bonus:1};p={hp:3};wave()}
+function start(k='chase'){
+ kind=k;earned=0;ship=k==='daily'?0:saveData.ship;
+ if(k==='daily'){dailyDate();seed=dayKey}
+ reset();if(k!=='chase'){stage=k==='daily'?3+mission:5;wave()}run++;resume()
+}
+function recordScore(){if(kind==='practice')return;if(kind==='daily'){saveData.high=Math.max(saveData.high,points);persist();return}best=Math.max(points,best);record=Math.max(stage,record);try{localStorage.baitBest=best;localStorage.baitStage=record}catch{}}
+function win(){
+ if(kind!=='chase'){
+ const bonus=kind==='daily'&&!saveData.won;
+ if(bonus){saveData.won=true;credit(75)}
+ recordScore();menu('end',kind==='practice'?'BOSS DRILL':'DAILY CLEARED','VICTORY!',points+' points • '+earned+' CR',bonus?'Includes your 75 credit daily bonus.':'Run complete.','Again',()=>start(kind));return
+ }
+ credit(15);
+ recordScore();tone(400,1500,.45);
+ const kit=[['Turbo · faster recharge',()=>mods.delay=Math.max(1.3,mods.delay*.76)],['Salvage · double coin value',()=>mods.bonus*=2],['Afterburner · longer boost',()=>mods.duration+=.13],['Magnet · pull coins closer',()=>mods.magnet+=42]];
+ const a=kit[(stage-1)%4],b=p.hp<3?['Repair · restore one heart',()=>p.hp++]:kit[(stage+1)%4];
+ function take(k){k[1]();stage++;recordScore();wave();resume()}
+ menu('reward',earned+' CR EARNED • PICK ONE','WAVE '+stage+'<br><em>CLEAR!</em>',points+' points · '+total+' wrecks',stage===1?'Next up: fast orange torpedoes with wider turns.':stage===2?'Dodge the purple whirlpool and shrinking mortar rings.':stage%5===4?'Boss ahead. Boost into its hull or bait torpedoes back into it.':'The fleet gets faster. Perks last for this run.',a[0],()=>take(a),b[0],()=>take(b))
+}
+function lose(){const high=kind==='chase'&&points>best;recordScore();tone(200,35,.6,'sawtooth');menu('end',high?'NEW BEST':'WAVE '+stage,'SUNK!','<b>'+points+' points</b> · '+total+' wrecks<br>+'+earned+' CR • '+(kind==='daily'?'Daily best '+saveData.high:kind==='practice'?'Practice':'Best '+best+' • Wave '+record),'Turn sharply just before a reef or boost straight through a torpedo.','Go again',()=>start(kind))}
+function burst(a,color,n=14){
+ for(let i=0;i<n;i++){const h=rand()*tau,v=rand()*140+25;fx.push({x:a.x,y:a.y,vx:v*Math.cos(h),vy:v*Math.sin(h),life:.2+rand()*.36,r:2+rand()*4,color:i%3?color:'#fffadd'})}
+}
+function float(a,text){fx.push({x:a.x,y:a.y-15,vx:0,vy:-38,text,life:.86})}
+function boost(){if(mode!=='play'||p.cd>0)return;p.cd=mods.delay;p.dash=mods.duration;p.safe=Math.max(p.safe,p.dash+.2);tone(140,770,.35,'sawtooth');burst(p,'#59fff2')}
+function hit(a){
+ if(p.safe>0)return;
+ if(armored){armored=false;p.safe=1.6;float(p,'BLOCK');return}p.hp--;p.safe=1.7;shake=10;burst(p,'#ff6241',24);tone(190,32,.3,'square');combo=chain=0;
+ if(!p.hp)lose()
+}
+function wreck(a){
+ if(a.dead)return;a.dead=true;combo=chain>0?Math.min(8,combo+1):1;chain=2.3;credit(3);kills++;total++;
+ const gain=100*combo;points+=gain;float(a,'+'+gain);burst(a,'#ff9c37',21);shake=4;tone(110+combo*40,43,.24,'sawtooth')
+}
+function signal(){
+ let a;
+ for(let i=0;i<24;i++){
+ const side=Math.floor(rand()*4);
+ a={x:side<2?side*W:W*(.1+.8*rand()),y:side<2?H*(.2+.6*rand()):side===2?0:H,wait:1,fast:stage>=2&&rand()<.38};
+ if(dist(a,p)>210&&warnings.every(b=>dist(a,b)>100))break
+ }
+ warnings.push(a)
+}
+function tick(dt){
+ t+=dt;chain-=dt;p.safe-=dt;p.cd=Math.max(0,p.cd-dt);p.dash-=dt;shake=Math.max(0,shake-dt*24);
+ const k=x=>Number(keys.has(x)),dx=k('ArrowRight')+k('d')-k('ArrowLeft')-k('a'),dy=k('ArrowDown')+k('s')-k('ArrowUp')-k('w');
+ if(dx||dy)p.a=Math.atan2(dy,dx);
+ const speed=p.dash>0?365:boats[ship][2];
+ p.x+=Math.cos(p.a)*speed*dt;p.y+=Math.sin(p.a)*speed*dt;
+ if(p.x<13||p.x>W-13)p.a=Math.PI-p.a;
+ if(p.y<67||p.y>H-71)p.a=-p.a;
+ p.x=clamp(p.x,13,W-13);p.y=clamp(p.y,67,H-71);
+ for(const r of rocks)if(dist(p,r)<r.r+10){
+ const a=Math.atan2(p.y-r.y,p.x-r.x);p.x=r.x+Math.cos(a)*(r.r+10);p.y=r.y+Math.sin(a)*(r.r+10);p.a=a+(Math.sin(p.a-a)>0?1:-1)*Math.PI/2}
+ fleetTick(dt);if(mode!=='play')return;if(foe?.boss&&!foe.hp){win();return}
+ if((spawn-=dt)<=0&&fish.length+warnings.length<Math.min(10,4+stage)){signal();if(stage>3&&rand()<.34)signal();spawn=Math.max(.76,1.95-stage*.13)}
+ for(const a of warnings)if((a.wait-=dt)<=0){fish.push({...a,a:Math.atan2(p.y-a.y,p.x-a.x),age:0});tone(620,240)}
+ warnings=warnings.filter(a=>a.wait>0);
+ if(stage>=3&&(barrage-=dt)<0){marks.push({x:p.x,y:p.y,wait:1.75});barrage=Math.max(2,5-stage*.26)}
+ for(const m of marks)if((m.wait-=dt)<=0){burst(m,'#ff7537',25);fish.forEach(a=>{if(dist(a,m)<64)wreck(a)});if(dist(p,m)<58)hit(m);if(mode!=='play')return}
+ marks=marks.filter(m=>m.wait>0);
+ for(const a of fish){
+ if(a.dead)continue;a.age+=dt;
+ const target=Math.atan2(p.y-a.y,p.x-a.x),diff=target-a.a,turn=(a.fast?1.22:1.86)*dt;
+ a.a+=clamp(Math.atan2(Math.sin(diff),Math.cos(diff)),-turn,turn);
+ const v=(a.fast?207:137)+Math.min(54,stage*6+a.age*2);
+ a.x+=Math.cos(a.a)*dt*v;a.y+=Math.sin(a.a)*dt*v;
+ if(a.x<0||a.x>W){a.a=Math.PI-a.a;a.x=clamp(a.x,0,W)}
+ if(a.y<0||a.y>H){a.a=-a.a;a.y=clamp(a.y,0,H)}
+ if(rocks.some(r=>dist(a,r)<r.r+6)){wreck(a);continue}
+ const b=fish.find(b=>b!==a&&!b.dead&&dist(a,b)<18);
+ if(b){wreck(a);wreck(b);continue}
+ if(dist(a,p)<19){if(p.dash>0)wreck(a);else{a.dead=true;hit(a);if(mode!=='play')return}}
+ }
+ fish=fish.filter(a=>!a.dead);
+ if((drop-=dt)<0&&loot.length<5){const a={x:30+rand()*(W-60),y:98+rand()*(H-196),kind:p.hp<3&&rand()<.26?'heart':'coin'};if(rocks.every(r=>dist(a,r)>r.r+22)){loot.push(a);drop=3.8}}
+ for(const a of loot){
+ const d=dist(a,p);if(d<mods.magnet){a.x+=(p.x-a.x)*dt*8;a.y+=(p.y-a.y)*dt*8}
+ if(d<23){a.dead=true;if(a.kind==='heart'){p.hp=Math.min(3,p.hp+1);float(p,'REPAIR')}else{credit(5);points+=75*mods.bonus;float(p,'+'+75*mods.bonus);p.cd=Math.max(0,p.cd-1.4)}burst(a,'#ffd74a');tone(660,1400)}
+ }
+ loot=loot.filter(a=>!a.dead);
+ for(const a of fx){a.life-=dt;a.x+=a.vx*dt;a.y+=a.vy*dt}fx=fx.filter(a=>a.life>0);
+ if(stage%5&&kills>=quota)win();hud()
+}
+
+function circle(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,tau);g.fill()}
+function poly(col,...pts){g.fillStyle=col;g.beginPath();for(let i=0;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.closePath();g.fill()}
+function ring(x,y,r,col,w=2){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.arc(x,y,r,0,tau);g.stroke()}
+function text(x,y,str,col='#fff6c9',size=15){g.font='900 '+size+'px system-ui';g.textAlign='center';g.fillStyle='#032138';g.fillText(str,x,y+2);g.fillStyle=col;g.fillText(str,x,y)}
+function draw(){
+ g.setTransform(c.width/W,0,0,c.height/H,0,0);
+ const sea=g.createLinearGradient(0,0,W,H);sea.addColorStop(0,'#095674');sea.addColorStop(.5,'#098798');sea.addColorStop(1,'#07395e');g.fillStyle=sea;g.fillRect(0,0,W,H);
+ g.save();if(shake&&mode==='play')g.translate((rand()-.5)*shake,(rand()-.5)*shake);
+ for(let i=0;i<170;i++){const x=(i*159.37+clock*9)%(W+35)-20,y=(i*81.737)%H;g.fillStyle=i%3?'#acfbe921':'#033e6225';g.fillRect(x,y+Math.sin(clock*2+i)*3,6+i%18,1+i%3)}
+ for(const r of rocks){
+ const u=r.r;g.save();g.translate(r.x,r.y);
+ circle(0,0,u+18,'#45d5bd35');circle(0,0,u+9,'#62ffda49');ring(0,0,u+5+Math.sin(clock*3+r.i)*2,'#ccffec88',2);
+ circle(0,3,u,'#215257');circle(0,0,u,'#e6a862');circle(-1,-3,u-2,'#ffdf95');
+ for(let i=0;i<5;i++){const a=i*2.4+r.i;circle(Math.cos(a)*u*.55,Math.sin(a)*u*.55,u*.26,'#bc8849');circle(Math.cos(a)*u*.55,Math.sin(a)*u*.55-3,u*.22,'#f4c578')}
+ g.rotate(r.i);circle(-3,1,13,'#97643580');poly('#7f4629',-2,5,1,-14,5,-15,2,6);
+ g.translate(2,-13);g.rotate(Math.sin(clock*2)*.08);for(let i=0;i<7;i++){g.rotate(tau/7);poly('#126249',0,0,10,-6,20,-1,10,4);poly(i%2?'#91cb42':'#5dbc50',0,0,10,-6,20,-1,10,-1)}circle(0,0,4,'#d4ee74');g.restore()
+ }
+ fleetDraw();for(const m of marks){circle(m.x,m.y,58,'#ff284943');ring(m.x,m.y,58,'#ff6654');ring(m.x,m.y,58*m.wait/1.75,'#fff0cc');text(m.x,m.y+6,'+',undefined,25)}
+ for(const a of loot){const y=a.y+Math.sin(clock*4+a.x)*3;circle(a.x,y,17,'#fff38038');circle(a.x,y,11,'#93521c');circle(a.x,y-2,10,a.kind==='coin'?'#ffce35':'#fa4d5a');ring(a.x,y-2,8,'#fff2ac');text(a.x,y+3,a.kind==='coin'?'$':'+','#fffad8',14)}
+ for(const a of warnings){const x=clamp(a.x,18,W-18),y=clamp(a.y,96,H-110);circle(x,y,13,'#d92b42');ring(x,y,14+a.wait*10,'#ffe7bd');text(x,y+6,'!',undefined,18)}
+ for(const a of [...fish,p]){
+ const me=a===p;g.save();g.translate(a.x,a.y);g.rotate(a.a);
+ for(let i=0;i<9;i++){const x=-11-i*4;circle(x,Math.sin(clock*19+i)*2,4-i*.32,me?'#bcffff6b':'#ffe9d950')}
+ if(me){
+ poly('#b8f8ff88',9,0,-37,-19,-12,0,-37,19);if(p.safe>0)ring(0,0,22,'#b1fffc',2);
+ if(p.dash>0)poly('#ffb92a',-7,8,-61,0,-7,-8);
+ poly('#062338',23,1,8,-10,-16,-11,-16,12,8,11);poly('#fcf6da',21,0,6,-9,-14,-9,-14,9,6,9);poly(boats[ship][5],20,0,5,-6,-11,-6,-11,6,5,6);poly('#083556',7,0,3,-6,-6,-6,-6,6,3,6);poly('#60d8ea',6,0,2,-5,-1,-5,-1,5,2,5);g.fillStyle='#243143';g.fillRect(-18,-5,6,10)
+ }else{
+ poly('#4a1930',-4,0,-14,-10,-13,10);circle(6,0,7,'#691329');g.fillStyle=a.fast?'#ff9123':'#ff3549';g.fillRect(-10,-6,17,12);circle(6,0,6,g.fillStyle);g.fillStyle='#fff7d8';g.fillRect(1,-6,3,12);poly('#ffdf52',-10,4,-20-Math.sin(clock*28)*4,0,-10,-4)
+ }
+ g.restore()
+ }
+ for(const a of fx){g.globalAlpha=Math.min(1,a.life*4);if(a.text)text(a.x,a.y,a.text);else circle(a.x,a.y,a.r*a.life*2,a.color)}g.globalAlpha=1;
+ if(stick){ring(stick.x,stick.y,31,'#d2ffff88');circle(stick.x+Math.cos(p.a)*23,stick.y+Math.sin(p.a)*23,10,'#fffbdcaa')}
+ g.restore()
+}
+function point(e){const r=c.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+c.onpointerdown=e=>{if(mode!=='play')return;stick={...point(e),id:e.pointerId};c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(stick?.id!==e.pointerId)return;const q=point(e),d=dist(q,stick);if(d<5)return;p.a=Math.atan2(q.y-stick.y,q.x-stick.x);if(d>34){stick.x=q.x-34*Math.cos(p.a);stick.y=q.y-34*Math.sin(p.a)}};
+c.onlostpointercapture=()=>stick=null;
+$('boost').onpointerdown=e=>{e.preventDefault();boost()};$('boost').onclick=boost;
+$('pause').onclick=pause;$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'♫':'Off';tone(500,900)};
+addEventListener('keydown',e=>{if(mode!=='play')return;keys.add(e.key);if(e.key===' '){e.preventDefault();boost()}if(e.key==='Escape')pause()});addEventListener('keyup',e=>keys.delete(e.key));addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+function frame(ms){let dt=last?Math.min(.08,(ms-last)/1000):0;last=ms;clock+=dt;while(dt>0&&mode==='play'){const step=Math.min(dt,1/100);tick(step);dt-=step}draw();requestAnimationFrame(frame)}
+home();
+requestAnimationFrame(frame)
