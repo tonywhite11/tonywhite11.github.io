@@ -1,76 +1,34 @@
-
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Bait & Switch</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bait &amp; Switch</title>
 <style>
-*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#041724;color:#fff8d8;font:bold 15px system-ui;overscroll-behavior:none}main{max-width:560px;height:100dvh;margin:auto;position:relative;overflow:hidden;touch-action:none;box-shadow:0 0 80px #00101a}
-canvas{display:block;width:100%;height:100%;touch-action:none}header,footer{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:14px;pointer-events:none;text-shadow:0 2px #003040}
-header{top:0;padding-top:max(14px,env(safe-area-inset-top));background:linear-gradient(#042039cf,transparent)}footer{bottom:0;padding-bottom:max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#042039ee);font-size:13px}
-button{cursor:pointer;pointer-events:auto;font:900 15px system-ui;background:#07334be8;border:1px solid #83eada69;border-radius:14px;color:#fff6cc;padding:12px;min-height:46px;touch-action:manipulation}button:active{transform:translateY(3px)}button:disabled{opacity:.55}strong{font-size:24px;font-variant-numeric:tabular-nums}small{display:block;font:bold 11px system-ui;letter-spacing:2px;color:#97ffe7}aside{display:flex;gap:6px}
-article{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:linear-gradient(#04203625,#0420368f,#04203655);padding:12px}section{width:min(91vw,385px);padding:22px 17px;background:#052840ed;border:2px solid #59cfbe88;border-radius:28px;box-shadow:0 12px 0 #00192860}h1{font:1000 italic clamp(36px,11vw,60px)/.95 system-ui;letter-spacing:-2px;margin:10px 0 18px;color:#fff7d3;text-shadow:0 4px #c55e31,0 7px #041a2b;transform:rotate(-3deg)}em,b{color:#ffce54}p{font-weight:550;line-height:1.45;margin:12px 0}section button{width:100%;margin-top:9px;background:#137067}#go{background:#ffcb46;color:#412a1c;box-shadow:0 5px #c46624;font-size:19px}#tip{font-size:13px;color:#acf7f3}#hp{color:#ff806e;letter-spacing:2px;font-size:19px}#boost{width:105px}#meter{display:block;height:5px;background:#06303a;margin-top:5px;border-radius:6px}i{display:block;background:#ffca4c;height:100%;border-radius:6px}[hidden]{display:none!important}
-@media(max-height:500px){section{padding:10px 18px}h1{font-size:30px;margin:5px 0 10px}p{margin:4px 0;font-size:13px}section button{margin-top:4px;min-height:37px;padding:6px}header,footer{padding:5px}}
-section{max-height:94dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}main{touch-action:auto}#links{display:flex;gap:6px;margin-top:6px}#links button{padding:6px 2px;font-size:13px}#links:empty{display:none}.row{display:flex;justify-content:space-between;text-align:left;font-size:12px;align-items:center;border-bottom:1px solid #306175;padding:4px 0}.row b{font-size:15px}.row button{margin:0;width:77px;min-width:77px;font-size:13px;padding:5px}.yard h1{font-size:30px;margin:6px 0}.yard{padding:12px}.yard p{margin:4px 0}.yard #go{font-size:16px}#boost{touch-action:none}#boost:disabled{opacity:.85}.intro h1{font-size:clamp(28px,8vw,40px)}.chart{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 0 14px}.chart span{background:#082035;border:1px solid #194358;border-radius:8px;padding:6px 4px;text-align:left;font-size:clamp(10px,3vw,12px);color:#a5bfd1}.chart .current{border-color:#ffd360;color:#ffe393;background:#553c22}.chart .done{color:#8bffcf;background:#084442}.chart b{float:right;font-size:10px}.intro p{font-size:14px}#wave{letter-spacing:1px}#goal{font-size:12px}.reward h1{font-size:40px}#boost{min-width:90px}@media(max-height:500px){.intro .chart{grid-template-columns:repeat(3,1fr)}.chart span{padding:2px}.intro h1{font-size:24px}.intro p{font-size:12px}} body{background:linear-gradient(#00182bbd,#021126e8),url(cover.webp) center/cover fixed}main{outline:2px solid #75e9eb55}section{background:linear-gradient(145deg,#0e4860fa,#041d34fa);border-color:#72ece1;box-shadow:0 7px #032034,0 12px 30px #00142788}.intro{background:linear-gradient(#04132eaa,#00173455 94px,#05263ef5 179px),url(cover.webp) top center/100% auto no-repeat,#05263e}.intro h1{margin:60px 0 14px;text-shadow:0 3px #ac4721,0 6px #0a172c,0 0 12px #001}.intro small{color:#ffefb3;text-shadow:0 2px 4px #001}.chart span{background:#042438ec}.chart .current{background:linear-gradient(#ffdc75,#ffac34);color:#15283b}#boost,#go{background:linear-gradient(#ffea7c,#ffa02d);color:#3f2415;box-shadow:0 4px #ae441b}#meter{background:#6d3922}#meter i{background:#45ffe1}header>div,footer>div{background:#031e35bf;padding:7px 11px;border:1px solid #83eada5c;border-radius:14px}.boat{float:left;width:38px;height:38px;margin-right:4px;background:url(atlas.webp) 0 0/400% 400%}#links button{font-size:12px} @media(max-height:690px){.intro h1{margin-top:23px}.intro{padding:12px}.chart span{padding:4px}.intro p{margin:7px 0}} </style>
-<main><canvas aria-label="Speedboat chase. Drag to steer."></canvas><header><div><small id="wave"></small><strong id="score"></strong></div><aside><button id="sound" aria-label="Sound">♫</button><button id="pause" aria-label="Pause">Ⅱ</button></aside></header>
-<footer><div><div id="hp"></div><span id="goal"></span></div><button id="boost">BOOST<span id="meter"><i></i></span></button></footer>
-<article id="overlay"><section><small id="label"></small><h1 id="title"></h1><p id="copy"></p><div id="tip"></div><button id="go"></button><button hidden id="alt"></button><div id="links"></div></section></article></main>
-<script src="sea.js?v=6"></script><!-- Arcade navigation -->
-<a id="tony-arcade-return" href="https://tonywhite11.github.io/" aria-label="Back to Arcade" title="Back to Arcade">
-  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4l-6 6 6 6M3 10h14"/></svg>
-  <span><span class="arc-wide">Back to </span>Arcade</span>
-</a>
-<style>
-#tony-arcade-return{position:fixed;z-index:2147483646;left:max(6px,env(safe-area-inset-left));top:max(6px,env(safe-area-inset-top));display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;width:max-content;height:36px;padding:0 10px;border:1px solid #77eff3a8;border-radius:18px;color:#fff;background:#101329f5;box-shadow:0 2px 8px #0005;text-decoration:none;text-transform:none;letter-spacing:normal;white-space:nowrap;font:700 13px/1 system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;pointer-events:auto}
-#tony-arcade-return svg{color:#7dfff2;flex:none}
-#tony-arcade-return:hover,#tony-arcade-return:focus-visible{background:#322458;outline:2px solid #ffd880;outline-offset:1px}
-@media(max-width:1100px),(max-height:500px){#tony-arcade-return .arc-wide{display:none}#tony-arcade-return{font-size:12px;padding:0 8px}}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column;background:#0b0d20;color:white;font:700 14px system-ui,sans-serif;overflow:hidden}
+nav{flex:none;display:flex;height:45px;align-items:center;background:linear-gradient(110deg,#171936,#101324);border-bottom:1px solid #323853}
+a{height:100%;padding:0 14px;display:flex;align-items:center;gap:8px;text-decoration:none;color:#edfbff;touch-action:manipulation}
+a:hover,a:focus-visible{background:#293152;outline:2px solid #76fff1;outline-offset:-3px}
+svg{color:#6dffe5}
+strong{margin-left:auto;padding:0 14px;color:#bbc2df;font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+iframe{display:block;border:0;flex:1;width:100%;min-height:0;min-width:0;background:#090a14}
+@media(orientation:landscape) and (max-height:540px){
+ body{flex-direction:row}
+ nav{width:46px;height:100%;border:0;border-right:1px solid #323853;align-items:start}
+ a{height:72px;width:100%;padding:0;justify-content:center;flex-direction:column;gap:3px;font-size:11px}
+ strong,span span{display:none}
+ iframe{height:100%}
+}
 </style>
+</head>
+<body>
+<nav><a id="tony-arcade-return" href="https://tonywhite11.github.io/" aria-label="Back to Arcade"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4l-6 6 6 6M3 10h14"/></svg><span><span>Back to </span>Arcade</span></a><strong>Bait &amp; Switch</strong></nav>
+<iframe title="Bait &amp; Switch" allow="fullscreen; camera; gamepad" allowfullscreen></iframe>
 <script>
-(()=>{
-  const link=document.getElementById('tony-arcade-return');
-  const locations=[[0.5,0],[1,0],[0,0],[0.5,0],[1,1],[0,1],[1,0.5],[0,0.5]];
-  let drag, moved=false;
-  function place(){
-    const w=innerWidth-link.offsetWidth,h=innerHeight-link.offsetHeight;
-    if(w<1||h<1)return;
-    const positions=innerWidth>1100?[[0,0],...locations]:locations;
-    const free=([x,y])=>{
-      const l=6+x*(w-12),t=6+y*(h-12);
-      for(const dx of [5,link.offsetWidth/2,link.offsetWidth-5]){
-        for(const dy of [6,link.offsetHeight-6]){
-          const node=document.elementFromPoint(l+dx,t+dy);
-          if(node?.closest('button,a,input,select,textarea,[role=button],label,[contenteditable=true]'))return false;
-        }
-      }
-      return true;
-    };
-    link.style.visibility='hidden';
-    const [x,y]=positions.find(free)||positions[0];
-    link.style.left='clamp(env(safe-area-inset-left),'+(6+x*(w-12))+'px,calc(100% - '+link.offsetWidth+'px - env(safe-area-inset-right)))';
-    link.style.top='clamp(env(safe-area-inset-top),'+(6+y*(h-12))+'px,calc(100% - '+link.offsetHeight+'px - env(safe-area-inset-bottom)))';
-    link.style.visibility='';
-  }
-  link.draggable=false;
-  link.addEventListener('pointerdown',e=>{
-    if(e.button!==0)return;
-    e.stopPropagation();moved=false;
-    drag=[e.clientX,e.clientY,link.offsetLeft,link.offsetTop];
-    link.setPointerCapture(e.pointerId);
-  });
-  link.addEventListener('pointermove',e=>{
-    if(!drag)return;
-    const dx=e.clientX-drag[0],dy=e.clientY-drag[1];
-    if(!moved&&Math.hypot(dx,dy)<9)return;
-    moved=true;
-    link.style.left=Math.max(0,Math.min(innerWidth-link.offsetWidth,drag[2]+dx))+'px';
-    link.style.top=Math.max(0,Math.min(innerHeight-link.offsetHeight,drag[3]+dy))+'px';
-  });
-  link.addEventListener('lostpointercapture',()=>drag=null);
-  link.addEventListener('click',e=>{e.stopPropagation();if(moved&&e.detail)e.preventDefault()});
-  addEventListener('resize',place);
-  addEventListener('load',place,{once:true});
-  place();
-})();
+const game = document.querySelector('iframe');
+game.addEventListener('load', () => game.focus(), {once:true});
+game.src = './game.html' + location.search + location.hash;
 </script>
-<!-- End arcade navigation -->
+</body>
 </html>
-
-

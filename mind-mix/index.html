@@ -1,63 +1,34 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mind Mix</title><link rel="stylesheet" href="style.css?v=9"><main><header><h1>Mind <span>Mix</span></h1><div><p id="best"></p><p id="streak"></p></div></header><nav class="modes" aria-label="Puzzle mode"><button id="daily">Daily Mix</button><button id="practice">Quick Mix</button><button id=trail>Trail</button></nav><dialog id=journey><form method=dialog><button>Close</button></form><h2>Puzzle Trail</h2><p>Score 4 of 6 to advance. Each extra solve earns another star. Difficulty rises every ten stages.</p><div id=map></div></dialog><div id=tools><button id=choose onclick="document.getElementById('games').showModal()">▦ &nbsp; Choose game</button><dialog id=games><form method=dialog><button>Close</button></form><h2 class="category-title" id="category-title">Choose a game</h2><div id="categories" class="categories" role="group" aria-labelledby="category-title"><button data-category="mixed">All Puzzles</button><button data-category="search">Word Search</button><button data-category="sudoku">Mini Sudoku</button><button data-category="memory">Memory Match</button><button data-category="word">Word Hunt</button><button data-category="number">Number Puzzles</button><button data-category="logic">Brainteasers</button><button data-category="lights">Blackout</button><button data-category="groups">Word Trios</button></div></dialog><div class="difficulty" role="group" aria-label="Difficulty"><button data-level="0">Easy</button><button data-level="1">Medium</button><button data-level="2">Hard</button></div></div><section class="card"><div id="meta"><span id="tag"></span><span id="score"></span></div><div id="progress" aria-hidden="true"></div><h2 id="question" tabindex="-1"></h2><div id="options"></div><p id="feedback" role="status"></p><button id="next" hidden></button></section></main><script>
-const streakLabel=document.querySelector('#streak');new MutationObserver(()=>streakLabel.dataset.days=streakLabel.textContent.split(' · ')[0]).observe(streakLabel,{childList:true})
-document.querySelectorAll('[data-category]').forEach((b,i)=>{b.style.setProperty('--icon','"'+['✦','⌕','▦','♥','Aa','＋','◆','☼','ABC'][i]+'"');b.addEventListener('click',()=>document.querySelector('#games').close())})
-</script><script src="game.js?v=9"></script><!-- Arcade navigation -->
-<a id="tony-arcade-return" href="https://tonywhite11.github.io/" aria-label="Back to Arcade" title="Back to Arcade">
-  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4l-6 6 6 6M3 10h14"/></svg>
-  <span><span class="arc-wide">Back to </span>Arcade</span>
-</a>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mind Mix</title>
 <style>
-#tony-arcade-return{position:fixed;z-index:2147483646;left:max(6px,env(safe-area-inset-left));top:max(6px,env(safe-area-inset-top));display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;width:max-content;height:36px;padding:0 10px;border:1px solid #77eff3a8;border-radius:18px;color:#fff;background:#101329f5;box-shadow:0 2px 8px #0005;text-decoration:none;text-transform:none;letter-spacing:normal;white-space:nowrap;font:700 13px/1 system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;pointer-events:auto}
-#tony-arcade-return svg{color:#7dfff2;flex:none}
-#tony-arcade-return:hover,#tony-arcade-return:focus-visible{background:#322458;outline:2px solid #ffd880;outline-offset:1px}
-@media(max-width:1100px),(max-height:500px){#tony-arcade-return .arc-wide{display:none}#tony-arcade-return{font-size:12px;padding:0 8px}}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column;background:#0b0d20;color:white;font:700 14px system-ui,sans-serif;overflow:hidden}
+nav{flex:none;display:flex;height:45px;align-items:center;background:linear-gradient(110deg,#171936,#101324);border-bottom:1px solid #323853}
+a{height:100%;padding:0 14px;display:flex;align-items:center;gap:8px;text-decoration:none;color:#edfbff;touch-action:manipulation}
+a:hover,a:focus-visible{background:#293152;outline:2px solid #76fff1;outline-offset:-3px}
+svg{color:#6dffe5}
+strong{margin-left:auto;padding:0 14px;color:#bbc2df;font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+iframe{display:block;border:0;flex:1;width:100%;min-height:0;min-width:0;background:#090a14}
+@media(orientation:landscape) and (max-height:540px){
+ body{flex-direction:row}
+ nav{width:46px;height:100%;border:0;border-right:1px solid #323853;align-items:start}
+ a{height:72px;width:100%;padding:0;justify-content:center;flex-direction:column;gap:3px;font-size:11px}
+ strong,span span{display:none}
+ iframe{height:100%}
+}
 </style>
+</head>
+<body>
+<nav><a id="tony-arcade-return" href="https://tonywhite11.github.io/" aria-label="Back to Arcade"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4l-6 6 6 6M3 10h14"/></svg><span><span>Back to </span>Arcade</span></a><strong>Mind Mix</strong></nav>
+<iframe title="Mind Mix" allow="fullscreen; camera; gamepad" allowfullscreen></iframe>
 <script>
-(()=>{
-  const link=document.getElementById('tony-arcade-return');
-  const locations=[[1,1],[1,0],[0,0],[0.5,0],[1,1],[0,1],[1,0.5],[0,0.5]];
-  let drag, moved=false;
-  function place(){
-    const w=innerWidth-link.offsetWidth,h=innerHeight-link.offsetHeight;
-    if(w<1||h<1)return;
-    const positions=innerWidth>1100?[[0,0],...locations]:locations;
-    const free=([x,y])=>{
-      const l=6+x*(w-12),t=6+y*(h-12);
-      for(const dx of [5,link.offsetWidth/2,link.offsetWidth-5]){
-        for(const dy of [6,link.offsetHeight-6]){
-          const node=document.elementFromPoint(l+dx,t+dy);
-          if(node?.closest('button,a,input,select,textarea,[role=button],label,[contenteditable=true]'))return false;
-        }
-      }
-      return true;
-    };
-    link.style.visibility='hidden';
-    const [x,y]=positions.find(free)||positions[0];
-    link.style.left='clamp(env(safe-area-inset-left),'+(6+x*(w-12))+'px,calc(100% - '+link.offsetWidth+'px - env(safe-area-inset-right)))';
-    link.style.top='clamp(env(safe-area-inset-top),'+(6+y*(h-12))+'px,calc(100% - '+link.offsetHeight+'px - env(safe-area-inset-bottom)))';
-    link.style.visibility='';
-  }
-  link.draggable=false;
-  link.addEventListener('pointerdown',e=>{
-    if(e.button!==0)return;
-    e.stopPropagation();moved=false;
-    drag=[e.clientX,e.clientY,link.offsetLeft,link.offsetTop];
-    link.setPointerCapture(e.pointerId);
-  });
-  link.addEventListener('pointermove',e=>{
-    if(!drag)return;
-    const dx=e.clientX-drag[0],dy=e.clientY-drag[1];
-    if(!moved&&Math.hypot(dx,dy)<9)return;
-    moved=true;
-    link.style.left=Math.max(0,Math.min(innerWidth-link.offsetWidth,drag[2]+dx))+'px';
-    link.style.top=Math.max(0,Math.min(innerHeight-link.offsetHeight,drag[3]+dy))+'px';
-  });
-  link.addEventListener('lostpointercapture',()=>drag=null);
-  link.addEventListener('click',e=>{e.stopPropagation();if(moved&&e.detail)e.preventDefault()});
-  addEventListener('resize',place);
-  addEventListener('load',place,{once:true});
-  place();
-})();
+const game = document.querySelector('iframe');
+game.addEventListener('load', () => game.focus(), {once:true});
+game.src = './game.html' + location.search + location.hash;
 </script>
-<!-- End arcade navigation -->
+</body>
 </html>
