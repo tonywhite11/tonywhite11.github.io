@@ -98,6 +98,28 @@ function trailPaint(){
  const lit=sequence.includes(i),c=lit?'#7afac0':'#ffce74';
  glow(x,244,53,c+'88');rect(x-4,250,8,60,'#372823');rect(x-18,222,36,36,'#12202a');rect(x-18,255,36,3,c);
  g.fillStyle=c;g.fillText(trail===trails[0]?i+1:lit?'*':'+',x,247);
+ if(trail===trails[0]){
+  const current=order[sequence.length]===i,near=Math.abs(player.x-b-x)<64;
+  const step=order.indexOf(i)+1,ink=lit?'#88ffcd':current?'#ffe18a':'#ceced1';
+  const y=181+(current?3*Math.sin(time*4):0);
+  g.save();
+  if(current)glow(x,y,63,'#ffd45a70');
+  g.beginPath();g.roundRect(x-54,y-17,108,34,12);
+  g.fillStyle=current?'#ffdc7b':'#09151df5';g.fill();
+  g.strokeStyle=current?'#fffae0':ink;g.lineWidth=2;g.stroke();
+  g.font='bold 18px system-ui';g.fillStyle=current?'#19191e':ink;
+  g.fillText(lit?'✓ DONE':current?(near?'USE':'NEXT'):['','1st','2nd','3rd'][step],x,y+6);
+  if(current){path(ink,[[x-10,y+19],[x+10,y+19],[x,y+30]]);g.strokeRect(x-19,221,38,38)}
+  g.restore()
+  if(current){
+   const left=cam-b,offLeft=x<left+54;
+   if(offLeft||x>left+width-54){
+    const edge=left+(offLeft?65:width-65);
+    g.save();g.font='bold 18px system-ui';rect(edge-58,86,116,34,'#ffdc7b');
+    g.fillStyle='#181923';g.fillText(offLeft?'← Bell '+(i+1):'Bell '+(i+1)+' →',edge,109);g.restore()
+   }
+  }
+ }
  });
  if(trail===trails[0]&&sequence.length<3){
  for(let j=0;j<5;j++)rect(624+j*5,156+j*5,3,154-j*5,'#663728');glow(630,245,40,'#ff6b4677')
@@ -128,11 +150,12 @@ function autoTrail(){
  while(x>marks[routeStep]+65)routeStep++;if(p.ground&&x>=marks[routeStep]){jump();routeStep++}
 }
 function badges(){
+ $('overlay').classList.toggle('results',state==='win'||state==='timeout');
  let n=0;
  trails.forEach((t,i)=>{
  let best;try{best=JSON.parse(localStorage.getItem('hollow-v2-'+t.base))}catch{}
  const stars=best?.stars||0;n+=stars;
- $('t'+i).textContent=(i+1)+'  '+t.name+'   '+String.fromCharCode(9733).repeat(stars)+String.fromCharCode(9734).repeat(3-stars);
+ $('t'+i).innerHTML='<small>0'+(i+1)+' &nbsp; '+ '★'.repeat(stars)+'☆'.repeat(3-stars)+'</small><strong>'+t.name+'</strong><span>'+['Ring 2 → 1 → 3 with Use','Switch bridge colors','Outrun the darkness'][i]+'</span>';
  $('t'+i).onclick=()=>choose(t);
  });
  rank=n;$('progress').textContent=n+'/9 stars  '+(n===9?'Dawn Keeper':n>=6?'Pathfinder':n>=3?'Scout':'Wanderer');
@@ -265,7 +288,7 @@ function tick(dt){
 
  time+=dt;if(state!=='run')return;elapsed+=dt;
  if(rush&&(remaining-=dt)<=0){
- state='timeout';mask.clear();keys.clear();$('overlay').hidden=false;
+ state='timeout';$('overlay').classList.add('results');mask.clear();keys.clear();$('overlay').hidden=false;
  $('title').textContent='Time up';$('info').textContent=Math.floor(player.x/endX*100)+'% reached. Every spark adds 3 seconds. Try Spark Rush again.';
  $('again').hidden=$('route').hidden=true;hud();return
  }
