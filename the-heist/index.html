@@ -1,0 +1,149 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Heist • After Hours</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:radial-gradient(ellipse at 50% 25%,#203048,#070a12 75%);color:#f4f1e8;font:700 15px system-ui;text-align:center}main{width:min(100%,490px);margin:auto;padding:5px 9px;display:flex;flex-direction:column;justify-content:center;min-height:100svh}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:6px}header{height:54px}small{display:block;font:800 11px monospace;letter-spacing:1.4px;color:#99afc7}strong{font:900 19px monospace}b{color:#64ffce}em{color:#ffc65b;font-style:normal}button{color:inherit;background:#202e44;min-height:46px;border:1px solid #43536a;border-radius:9px;font:800 14px system-ui;padding:8px 12px;cursor:pointer}button:active{transform:translateY(2px)}button:disabled{opacity:.45}.gold{background:#ffcb58;color:#1a1421;box-shadow:0 4px #af6229;border:0;font-size:17px;width:100%;margin:9px 0}.mint{color:#71ffda;border-color:#49bca5}canvas{display:block;width:min(100%,calc((100svh - 165px)*.818));margin:0 auto;touch-action:none;border-radius:8px}#note{height:46px;display:grid;place-items:center;font-size:13px;color:#ffda8c}footer button{flex:1;padding:5px}aside{position:fixed;inset:0;overflow:auto;background:#030610bb;display:grid;place-items:safe center;padding:12px;backdrop-filter:blur(4px)}article{width:min(100%,394px);background:linear-gradient(150deg,#213149,#0d1422 65%);border:1px solid #465575;padding:18px;border-radius:18px;box-shadow:0 20px 60px #0009}h1{margin:0;font:italic 1000 clamp(40px,12vw,62px)/1 system-ui;letter-spacing:-4px;text-shadow:0 5px #9c4338}h2{font-size:25px;letter-spacing:-1px;margin:8px 0}p{font-size:14px;line-height:1.5;color:#c3cfe1;margin:10px 0}.box{background:#060e1b;border:1px solid #2d4058;padding:12px;border-radius:9px;margin:12px 0}.tabs{display:flex;gap:6px;margin:12px 0}.tabs button{flex:1;padding:4px}.on{background:#ffca57;color:#111}.row{text-align:left;margin:13px 0;font-size:14px}.row small{letter-spacing:0;margin-top:4px}.row button{min-width:88px} [hidden]{display:none!important}
+@media(orientation:landscape) and (max-height:550px){main{display:grid;grid-template-columns:55% 45%;width:min(100%,770px);align-items:center;grid-template-rows:1fr 1fr 1fr}canvas{grid-column:1;grid-row:1/4;width:min(100%,calc((100svh - 12px)*.818))}header,footer,#note{grid-column:2}header strong{font-size:15px}}
+</style>
+<main><header><div><small>GETAWAY</small><strong id=time></strong></div><div><small>BAG / GOAL</small><strong id=bag></strong></div><button id=stop aria-label="Pause">Ⅱ</button></header><canvas width=450 height=550></canvas><div id=note></div><footer><button class=mint id=smoke></button><button id=halt>Stay put</button><button id=exit>Go to van</button></footer></main>
+<aside><article></article></aside>
+<script>
+const $=s=>document.querySelector(s),cv=$('canvas'),c=cv.getContext('2d'),jobs=['Lucky Mart','Diamond Row','The Gallery','Casino Royale','Crown Reserve'],gear=[['Sneakers','Move 12% faster'],['Quick hands','Grab loot 18% faster'],['Ghost kit','One extra cloak'],['Wheelman','4s more police time'],['Light bag','25% less load penalty per tier'],['Vault tool','Safes open 1s faster per tier'],['Camera jammer','Auto jam 3s per tier, once per job']],cash=n=>'$'+n.toLocaleString('en-US')
+let save={bank:0,open:0,gear:[0,0,0,0],best:[0,0,0,0,0]},volatile=false
+try{Object.assign(save,JSON.parse(localStorage.heistNight1||'{}'))}catch{volatile=true}
+while(save.gear.length<gear.length)save.gear.push(0)
+let jam=0,armed=false
+function persist(){try{localStorage.heistNight1=JSON.stringify(save)}catch{volatile=true}}
+let j=save.open,mode='home',walls,loot,guards,cams,hero,path,goal,clock,alarm,seen,cloak,uses,bag,count,vault,work,doing,msg,ttl,mod,elapsed,fx,last,keys=[],trail,flash
+const rand=n=>Math.floor(Math.random()*n),pick=a=>a[rand(a.length)],cell=(x,y)=>Math.round(x)+9*Math.round(y),X=i=>i%9,Y=i=>Math.floor(i/9),at=i=>({x:X(i),y:Y(i)}),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),tile=a=>cell(a.x,a.y),van=94,dirs=[1,-1,9,-9],mods=['Gold rush · two extra cash drops','Blackout · shorter sight lines','Fast safe · vault opens in 6s','Inside tip · first bag pays double']
+function edges(i){return dirs.map(d=>i+d).filter(k=>k>=0&&k<99&&!walls.has(k)&&Math.abs(X(i)-X(k))<2)}
+function route(i,k){
+ let q=[i],prev={[i]:null}
+ for(let a of q){if(a===k){let r=[];while(a!==i){r.unshift(a);a=prev[a]}return r}
+ for(let b of edges(a))if(!(b in prev)){prev[b]=a;q.push(b)}}
+ return []
+}
+function required(){return j===4?vault.timer!==0||loot.includes(vault):j>=2&&loot.some(a=>a.star)}
+function task(){return j===4?'Empty the purple safe':j===3?(loot.filter(a=>a.star).length===1?'Grab the last starred bag':'Collect both starred bags'):j>=2?'Steal the starred bag upstairs':''}
+function setup(){
+ jam=0;armed=save.gear[6]>0;walls=new Set;mod=rand(4)
+ for(let x of [2,6]){for(let y=0;y<11;y++)walls.add(cell(x,y));for(let y of [0,4,8])walls.delete(cell(x,y+rand(3)))}
+ for(let y of [3,7]){for(let x=0;x<9;x++)walls.add(cell(x,y));for(let x of [0,3,7])walls.delete(cell(x+rand(x===3?3:2),y))}
+ let free=Array.from({length:99},(_,i)=>i).filter(i=>!walls.has(i)&&i!==van)
+ function take(test){let k=pick(free.filter(test));free.splice(free.indexOf(k),1);return k}
+ let unit=100*(j+1);goal=unit*[3,4,5,6,7][j];vault={i:take(i=>Y(i)<2),timer:-1,val:unit*4}
+ loot=[]
+ for(let y of [0,4,8])for(let x of [0,3,7]){
+ let i=take(i=>Y(i)>=y&&Y(i)<y+3&&X(i)>=x&&X(i)<x+(x===3?3:2))
+ loot.push({i,val:unit*(y===0||y===4&&x===3?2:1)})}
+ if(!mod)for(let a=0;a<2;a++)loot.push({i:take(i=>Y(i)<8),val:unit})
+ if(j===2||j===3)loot[rand(3)].star=true;if(j===3)loot[3+rand(3)].star=true;guards=[];cams=[]
+ for(let n=0;n<[1,2,2,3,4][j];n++){
+ let y=[4,0,6,2][n],a=cell(rand(2),y),b=cell(7+rand(2),y+rand(2))
+ guards.push({...at(a),a,b,path:route(a,b),angle:0})}
+ for(let n=0;n<[0,0,1,2,3][j];n++){let i=take(i=>Y(i)<7);cams.push({...at(i),angle:0,base:X(i)>4?Math.PI:0})}
+ hero=at(van);path=[];keys=[];clock=65-j*4;alarm=false;seen=cloak=bag=count=elapsed=work=flash=0;doing=-1;uses=1+save.gear[2];fx=[];trail=[];if(j>=2)say(task()+' + '+cash(goal),5);else say('Tap a gold bag to grab it. Return to the van!',4)
+}
+function say(s,d=2){msg=s;ttl=d}
+function btn(s,f,a=''){return '<button class="'+a+'" onclick="'+f+'">'+s+'</button>'}
+function panel(s){$('aside').hidden=false;$('article').innerHTML=s}
+function home(n=j){
+ j=n;mode='home';setup();draw()
+ panel('<div class=line><small>AFTER HOURS</small><b>'+cash(save.bank)+' banked</b></div><h1>THE <em>HEIST</em></h1><div class=tabs>'+jobs.map((_,i)=>i<=save.open?btn('0'+(i+1)+(save.best[i]?' ✓':''),'home('+i+')',i===j?'on':''):'<button disabled>🔒</button>').join('')+'</div><div class=box><small>JOB 0'+(j+1)+' / 05</small><h2>'+jobs[j]+'</h2><b>Steal '+cash(goal)+' in '+clock+'s</b><br><em>'+task()+'</em><p>Tap bags to move and steal. Dodge the red beams. Get back to the van with your take.</p><em>'+mods[mod]+'</em></div><small>BEST '+cash(save.best[j])+' • '+save.best.filter(Boolean).length+'/5 CLEARED</small>'+btn('Start robbery →','play()','gold')+'<div class=line>'+btn('Buy upgrades','shop()','mint')+btn('How to play','help()')+'</div>'+(volatile?'Saving unavailable':''))
+}
+function shop(){mode='shop';panel('<small>THE HIDEOUT</small><h2>'+cash(save.bank)+' available</h2>'+gear.map(([name,info],i)=>'<div class="line row"><div>'+name+' <b>'+save.gear[i]+'/3</b><small>'+info+'</small></div>'+(save.gear[i]===3?'MAX':btn(cash(price(i)),'buy('+i+')',price(i)<=save.bank?'mint':''))+'</div>').join('')+btn('Back to jobs','home()','gold')+'<p id=tip>Upgrades are permanent. Cameras appear from job 3.</p>')}
+function price(i){return [300,900,2200][save.gear[i]]*(i===2?2:1)}
+function buy(i){let p=price(i);if(!(save.bank>=p))return $('#tip').textContent='Need '+cash(p-save.bank)+' more';save.bank-=p;save.gear[i]++;persist();shop()}
+function help(){panel('<h2>Plan your escape</h2><p>Tap a destination or use arrows / WASD. Stop on a bag to grab it automatically. Heavy loot slows you down.</p><p><em>Vault</em> • Stop at the striped safe to start its timer. Keep stealing while it opens, then come back for the payout.</p><p><b>Cloak</b> • Hide for 4 seconds, even beside guards. Red beams fill your detection meter. Get spotted and police cut your time short.</p><p>Go to van routes you home. Once there with the goal and any required target, you escape automatically. Get caught and lose this haul.</p>'+btn('Got it',mode==='pause'?'pauseGame()':'home()','gold'))}
+function play(){mode='run';last=performance.now();$('aside').hidden=true}
+function pauseGame(){mode='pause';keys=[];panel('<h2>Time stopped</h2>'+btn('Resume','play()','gold')+btn('Controls','help()')+btn('Abandon haul','home()'))}
+function finish(win){
+ mode='end';let bonus=win&&!alarm?Math.ceil(bag*.25):0
+ if(win){save.bank+=bag+bonus;save.best[j]=Math.max(save.best[j],bag);save.open=Math.max(save.open,Math.min(4,j+1));persist()}
+ panel('<small>'+jobs[j]+'</small><h2>'+(win?j===4?'Master thief!':'Getaway complete':'Busted!')+'</h2><p>'+(win?'Loot '+cash(bag)+' • Stealth bonus '+cash(bonus)+'<br><b>Bank '+cash(save.bank)+'</b>':'Lost '+cash(bag)+'. Your bank is safe.<br>Use Cloak to cross a guard’s beam.')+'</p>'+btn(win&&j<4?'Next job':'New layout','home('+(win?Math.min(4,j+1):j)+')','gold')+btn('Upgrades','shop()')+btn('Jobs','home()'))
+}
+
+function go(i){if(mode!=='run'||walls.has(i)||i<0||i>=99)return;let a=tile(hero);path=[a,...route(a,i)];ttl=0}
+function hide(){if(mode==='run'&&uses&&cloak<=0){uses--;cloak=4;seen=0;say('Invisible for 4 seconds')}}
+$('#smoke').onclick=hide;$('#halt').onclick=()=>go(tile(hero));$('#exit').onclick=()=>{go(van);if(required())say(task()+' before escaping!')};$('#stop').onclick=pauseGame
+cv.onpointerdown=e=>{let r=cv.getBoundingClientRect();go(Math.floor((e.clientX-r.left)*9/r.width)+9*Math.floor((e.clientY-r.top)*11/r.height))}
+const arrows={arrowup:-9,w:-9,arrowdown:9,s:9,arrowleft:-1,a:-1,arrowright:1,d:1}
+window.onkeydown=e=>{if(mode!=='run'||e.repeat)return;let k=e.key.toLowerCase();if(arrows[k])keys.push(k);if(k===' '){e.preventDefault();hide()}if(k==='escape')pauseGame()}
+window.onkeyup=e=>keys=keys.filter(k=>k!==e.key.toLowerCase())
+window.onblur=()=>{if(mode==='run')pauseGame()};document.onvisibilitychange=()=>{if(document.hidden)window.onblur()}
+function step(a,d){
+ if(!a.path.length)return
+ let b=at(a.path[0]),l=dist(a,b),ang=Math.atan2(b.y-a.y,b.x-a.x)
+ if(l>.001)a.angle=ang
+ if(l<=d){Object.assign(a,b);a.path.shift()}else{a.x+=d*Math.cos(ang);a.y+=d*Math.sin(ang)}
+}
+function ray(g,r,max){
+ let x=Math.cos(r),y=Math.sin(r)
+ for(let l=.08;l<max;l+=.08){let a=g.x+l*x,b=g.y+l*y;if(a<-.5||a>8.5||b<-.5||b>10.5||walls.has(cell(a,b)))return l}
+ return max
+}
+function range(g){return (g.base==null?3.15:4.2)+(j*.14)-(mod===1?.9:0)}
+function tick(dt){
+ elapsed+=dt;clock-=dt;ttl-=dt;cloak=Math.max(0,cloak-dt);flash-=dt
+ if(clock<=0)return finish(false)
+ if(keys.length&&path.length===0){let i=tile(hero),k=i+arrows[keys.at(-1)];if(edges(i).includes(k))path=[k]}
+ hero.path=path;step(hero,dt*(3.65+save.gear[0]*.44)/(1+Math.min(.52,count*.065)*(1-save.gear[4]*.25)))
+ for(let g of guards){
+ if(!g.path.length)g.path=route(tile(g),tile(g)===g.a?g.b:g.a)
+ step(g,dt*(1+j*.16))}
+ cams.forEach((g,n)=>g.angle=g.base+Math.sin(elapsed*1.3+n)*1.65)
+ jam=Math.max(0,jam-dt);const sees=g=>{
+ let d=dist(g,hero),r=Math.atan2(hero.y-g.y,hero.x-g.x)
+ return d<.52||Math.cos(g.angle-r)>.84&&d<ray(g,r,range(g))}
+ if(!cloak&&!alarm&&armed&&cams.some(sees)){armed=false;jam=3*save.gear[6];say("Cameras jammed! Guards still see you.")}
+ let danger=!cloak&&(guards.some(sees)||(!jam&&cams.some(sees)))
+ if(!alarm){seen=Math.max(0,seen+dt*(danger?1.05+j*.08:-.7));if(seen>=1){alarm=true;clock=Math.min(clock,18-j+4*save.gear[3]);flash=.5;say('ALARM! Police on the way!',2)}}
+ if(vault.timer>0){vault.timer=Math.max(0,vault.timer-dt);if(!vault.timer){loot.push(vault);say('Vault open! Grab '+cash(vault.val))}}
+ let i=tile(hero),item=loot.find(a=>a.i===i)
+ if(path.length||doing!==i){work=0;doing=i}
+ if(!path.length){
+ if(i===van&&bag>=goal&&!required())return finish(true)
+ if(i===vault.i&&vault.timer===-1){vault.timer=(mod===2?6:10)-save.gear[5];say('Safe cracking! Collect other loot now.')}
+ if(item){work+=dt*(1+.18*save.gear[1])/(item===vault?1.3:item.val>100*(j+1)?1.05:.67)
+ if(work>=1){let val=item.val*(mod===3&&!count?2:1);bag+=val;count++;loot.splice(loot.indexOf(item),1);work=0;fx.push({i,val,t:1});say(required()?task():bag>=goal?'Goal met! Escape or risk it for more?':'Grab '+cash(goal-bag)+' more')}}
+ }
+ fx=fx.filter(f=>(f.t-=dt)>0)
+}
+const pt=i=>[25+X(i)*50,25+Y(i)*50],rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)},dot=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()},txt=(s,x,y,col='#fff',size=13)=>{c.fillStyle=col;c.textAlign='center';c.font='900 '+size+'px monospace';c.fillText(s,x,y)}
+function draw(){
+ let mint='#61ffcf',gold='#ffcb58',red='#ff5366'
+ for(let i=0;i<99;i++){let [x,y]=pt(i)
+ rect(x-25,y-25,50,50,'#101827')
+ rect(x-24,y-24,49,49,['#1b2c3c','#30243e','#2a3042','#1d313c','#302436'][j])
+ rect(x-21,y-21,42,1,'#ffffff0b')
+ if(walls.has(i)){rect(x-25,y-25,50,50,'#070e1b');rect(x-24,y-25,48,41,'#455975');rect(x-22,y-22,44,34,'#30425d');rect(x-19,y-19,38,2,'#607992');for(let a=-12;a<=12;a+=6)rect(x+a,y-9,2,11,'#1d2d45')}
+ }
+ for(let i of path)dot(...pt(i),3,mint)
+ if(path.length){c.strokeStyle=mint;c.lineWidth=2;c.beginPath();c.arc(...pt(path.at(-1)),21,0,7);c.stroke()}
+ for(let g of (jam?guards:[...guards,...cams])){
+ let x=g.x*50+25,y=g.y*50+25;c.beginPath();c.moveTo(x,y)
+ for(let n=-20;n<=20;n++){let r=g.angle+n*.029,l=50*ray(g,r,range(g));c.lineTo(x+l*Math.cos(r),y+l*Math.sin(r))}
+ c.closePath();c.fillStyle='#ff324841';c.fill();c.strokeStyle='#ff566999';c.lineWidth=1;c.stroke()
+ }
+ let [vx,vy]=pt(vault.i)
+ if(vault.timer!==0){rect(vx-19,vy-19,38,38,'#111220');rect(vx-17,vy-17,34,34,'#8a74c6');rect(vx-14,vy-14,28,28,'#352c59');dot(vx,vy-4,8,'#cbb4ff');dot(vx,vy-4,4,'#533d7c');txt(vault.timer<0?'SAFE':Math.ceil(vault.timer)+'s',vx,vy+13,'#fff',11)}
+ for(let a of loot){
+ let [x,y]=pt(a.i);dot(x,y,21,'#ffba2620');dot(x,y-1,13,'#b76b25');rect(x-8,y-18,16,6,gold);rect(x-6,y-13,12,4,'#784426');dot(x,y-2,11,gold);txt(a.star?'★':'$',x,y+3,'#663220',15);if(a.star){c.strokeStyle=mint;c.lineWidth=2;c.strokeRect(x-21,y-22,42,45)};rect(x-20,y+9,40,14,'#120e18');txt(a.val*(mod===3&&!count?2:1),x,y+20,gold,12)}
+ rect(204,505,42,42,'#0d161d');rect(208,507,34,36,mint);rect(211,511,28,10,'#184050');rect(211,524,28,16,'#083a37');txt('VAN',225,536,mint,12)
+ for(let g of cams){let x=g.x*50+25,y=g.y*50+25;dot(x,y,11,'#131120');if(jam){txt(Math.ceil(jam),x,y+5,mint);continue}dot(x,y,7,'#bcc8da');dot(x+Math.cos(g.angle)*7,y+Math.sin(g.angle)*7,5,red)}
+ for(let a of [...guards,hero]){
+ let x=a.x*50+25,y=a.y*50+25,p=a===hero,col=p?mint:red
+ dot(x,y+6,16,'#050a1599');dot(x,y,16,col);dot(x,y,14,'#0a1120')
+ rect(x-11,y-6,22,10,p?'#d69b73':'#fac29b');for(let n of [-6,3])rect(x+n,y-4,3,5,'#080b17')
+ rect(x-11,y-10,22,5,p?'#33425c':'#57648e');rect(x-8,y+4,16,6,p?'#1b263c':'#37496e')
+ if(!p)dot(x+Math.cos(a.angle)*14,y+Math.sin(a.angle)*14,4,'#ffe0be')
+ else{if(cloak)dot(x,y,21,'#5affec55');if(work||seen&&!alarm){rect(x-20,y-23,40,6,'#060813');rect(x-20,y-23,40*(seen&&!alarm?seen:work),6,seen&&!alarm?red:gold)}}
+ }
+ for(let f of fx)txt('+'+cash(f.val),pt(f.i)[0],Math.max(15,pt(f.i)[1]-48+28*f.t),gold,15)
+ if(flash>0)rect(0,0,450,550,'#ff23344d')
+ $('#time').textContent=(alarm?'🚨 ':'')+Math.max(0,Math.ceil(clock))+'s';$('#time').style.color=alarm||clock<10?red:mint
+ $('#bag').textContent=cash(bag)+'/'+cash(goal);$('#bag').style.color=bag>=goal?mint:gold
+ $('#note').textContent=seen&&!alarm?'Being spotted! Move or cloak!':ttl>0?msg:vault.timer>0?'Vault opens in '+Math.ceil(vault.timer)+'s':required()?task():bag>=goal?'Return to the van to bank your haul':'Tap loot • Avoid red beams • Purple safe pays 4×'
+ $('#smoke').textContent=cloak?'Hidden '+Math.ceil(cloak)+'s':'Cloak ×'+uses;$('#smoke').disabled=!uses&&!cloak;$('#exit').className=bag>=goal&&!required()?'on':''
+}
+function loop(now){if(mode==='run'){tick(Math.min(.1,(now-last)/1000));draw()}last=now;requestAnimationFrame(loop)}
+home();requestAnimationFrame(loop)
+</script></html>
