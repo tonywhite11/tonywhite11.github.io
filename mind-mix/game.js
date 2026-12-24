@@ -171,7 +171,7 @@ function playMini(p){
    button('Check board',()=>{if(state.values.every((v,i)=>v===p.solution[i]))complete();else{const note=host.querySelector('.tip')||text('','tip');note.textContent=state.values.includes(0)?'There are still empty spaces.':'A number is out of place. Check the rows, columns, and boxes.'}}));host.append(controls);
  }else{
   state.matched??=[];state.flipped??=[];state.moves??=0;
-  text(state.matched.length/2+' of '+p.tiles.length/2+' pairs · '+state.moves+' turns','clue');
+  text(state.matched.length/2+' of '+p.tiles.length/2+' pairs · '+state.moves+(state.moves===1?' turn':' turns'),'clue');
   p.tiles.forEach((symbol,i)=>{
    const revealed=state.matched.includes(i)||state.flipped.includes(i);
    const el=button(revealed?symbol:'?',()=>{
@@ -217,6 +217,7 @@ function categoryDeck(random,level){
 }
 function currentAnswer(p){return p.type==='Number'?draft.join(''):draft.map(i=>p.tiles[i]).join(p.type==='Logic'?'|':'')}
 function paintBoard(p,answered){
+ if(!answered)persist();
  const board=$('options');board.replaceChildren();
  const make=(text,action,disabled=false)=>{const b=document.createElement('button');b.textContent=text;b.disabled=disabled;b.onclick=action;return b};
  const clue=document.createElement('p');clue.className='clue';clue.textContent=p.hint;board.append(clue);
@@ -254,13 +255,13 @@ function start(nextMode){
  deck=mode==='daily'?interactiveDeck(random,difficulty).slice(0,3).concat(miniGames(random,difficulty)):categoryDeck(random,difficulty);
  if(mode==='daily'){
   const state=read(today+":arcade:"+difficulty);
-  if(state){index=state.index;score=state.score;answers=state.answers;hinted=!!state.hinted;boardState=state.boardState||{};if(boardState.flipped?.length===2)boardState.flipped=[]}
+  if(state){index=state.index;score=state.score;answers=state.answers;hinted=!!state.hinted;draft=Array.isArray(state.draft)?state.draft:[];boardState=state.boardState||{};if(boardState.flipped?.length===2)boardState.flipped=[]}
  }
  $('daily').setAttribute('aria-pressed',mode==='daily');
  $('practice').setAttribute('aria-pressed',mode==='practice');
  render();
 }
-function persist(){if(mode==='daily')save(today+":arcade:"+difficulty,{index,score,answers,hinted,boardState})}
+function persist(){if(mode==='daily')save(today+":arcade:"+difficulty,{index,score,answers,hinted,boardState,draft})}
 function render(focus=false){
  document.querySelectorAll('[data-category]').forEach(b=>b.setAttribute('aria-pressed',mode==='practice'&&b.dataset.category===category));
  const streakState=streak();

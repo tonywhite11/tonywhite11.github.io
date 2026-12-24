@@ -1226,7 +1226,7 @@ let pilot=null,drive={},motor=null
 function stopInput(){
  gun.held=null;drag=null;pointers.clear()
  for(const k in keys)keys[k]=false
- drive.trigger=false;drive.tap=0;drive.stick=null
+ drive.trigger=false;drive.tap=0;drive.stick=null;drive.joy=null
 }
 function motorSound(){
  if(!pilot||muted||paused||finished||!audio){if(motor){motor.g.gain.cancelScheduledValues(audio.currentTime);motor.g.gain.value=0}return}
@@ -1260,7 +1260,7 @@ function boardTank(){
  a.path=[];a.goal=a.manual=a.last=null
  $('drive').textContent='T  Exit tank';$('bottom').hidden=$('side').hidden=true
  $('cockpit').hidden=hide;fieldHUD();driverCamera(0)
- notice('W/S drive · A/D steer · Aim and hold fire · C view · T exit')
+ notice(matchMedia('(pointer:coarse)').matches?'Left stick to drive · Hold on a target to fire':'W/S drive · A/D steer · Aim and hold fire · C view · T exit')
 }
 function driverCamera(dt){
  let a=pilot
@@ -1375,10 +1375,11 @@ $('stick').onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId);driv
 function steerPad(e){
  if(drive.joy!==e.pointerId)return
  let b=e.currentTarget.getBoundingClientRect()
- drive.stick={x:clamp((e.clientX-b.left)/b.width*2-1,-1,1),y:clamp(1-(e.clientY-b.top)/b.height*2,-1,1)}
+ const axis=v=>Math.sign(v)*clamp((Math.abs(v)-.1)/.9,0,1)
+ drive.stick={x:axis((e.clientX-b.left)/b.width*2-1),y:axis(1-(e.clientY-b.top)/b.height*2)}
 }
 $('stick').onpointermove=steerPad
-$('stick').onlostpointercapture=()=>{drive.stick=null;drive.joy=null}
+$('stick').onpointercancel=$('stick').onpointerup=$('stick').onlostpointercapture=e=>{if(e.pointerId===drive.joy){drive.stick=null;drive.joy=null}}
 addEventListener('blur',stopInput)
 
 function requestArmor(){
@@ -1560,7 +1561,7 @@ if(drag.pan){camX-=(e.clientX-drag.x)/scale;camZ-=(e.clientY-drag.y)/scale/sin(t
 else if(mode<3){let n=Math.ceil(dist(mouse,drag.p));for(let i=1;i<=n;i++)clickAt({x:mix(drag.p.x,mouse.x,i/n),z:mix(drag.p.z,mouse.z,i/n)},false)}
 Object.assign(drag,{x:e.clientX,y:e.clientY,p:mouse})}
 canvas.onpointerup=e=>{if(pilot){drive.trigger=false;return}gun.held=null;if(drag?.touch&&!drag.pan&&mode>=3)clickAt(drag.p,true);else if(drag?.touch&&!drag.pan&&mode<3)clickAt(drag.p,false);pointers.delete(e.pointerId);drag=null}
-canvas.onpointercancel=()=>{drive.trigger=false;gun.held=null;drag=null;pointers.clear()};canvas.onpointerleave=()=>mouse=null
+canvas.onpointercancel=()=>{drive.tap=0;drive.trigger=false;gun.held=null;drag=null;pointers.clear()};canvas.onpointerleave=()=>mouse=null
 canvas.onwheel=e=>{if(pilot){drive.focus=e.deltaY<0;return}if(following)follow(false);e.preventDefault();let p=groundAt(e.clientX,e.clientY),old=zoom;zoom=clamp(zoom*Math.exp(-e.deltaY*.0012),.86,5.5);camX+=(p.x-camX)*(1-old/zoom);camZ+=(p.z-camZ)*(1-old/zoom)}
 addEventListener('keydown',e=>{if($('modal').open||$('garage').open)return;keys[e.code]=true;if(e.repeat)return
 if(e.code==='Space'){e.preventDefault();action()}
