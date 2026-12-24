@@ -1,0 +1,122 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Rush Hour Diner</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation;user-select:none}body{margin:0;color:#ffedc2;background:repeating-linear-gradient(120deg,#132b30 0 20px,#12282d 20px 40px);font:800 15px system-ui;text-align:center}main{max-width:590px;margin:auto;background:#153f44;min-height:100svh;box-shadow:0 0 80px #091a20}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:8px}header{background:#102932}h1,h2{font:1000 italic 33px/.95 system-ui;letter-spacing:-1.7px;margin:8px 0;text-transform:uppercase;text-shadow:0 4px #ad402b}header h1{font-size:clamp(17px,5vw,25px);margin:0;color:#ffdb79}b{color:#ffcb58}button{cursor:pointer;font:inherit;color:inherit;background:#23545a;border:0;border-radius:12px;min-height:43px;padding:7px;box-shadow:0 4px #0a2025}button:active{transform:translateY(2px)}button:disabled{opacity:.55}#clock{font:900 25px monospace}#tickets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:9px 7px 12px;background:#754538;border-top:6px solid #ba8160;min-height:138px}#tickets button{border-radius:4px;position:relative;background:#fff4cd;color:#472b28;text-align:left;font-size:13px;min-width:0;box-shadow:0 5px #45292b;padding:6px 5px 11px}#tickets button.done{background:#a0ffd0;animation:pulse .6s infinite alternate}#tickets button.pick{outline:3px solid #ffba37}#tickets strong{float:right}#tickets span{display:block;border-top:1px dashed #cc967d;padding:2px 0;white-space:nowrap;font-size:clamp(11px,3.15vw,15px)}#tickets i{position:absolute;left:0;bottom:0;height:7px;background:#f17945}del{color:#328466}canvas{display:block;width:100%;aspect-ratio:440/352;cursor:pointer;touch-action:none}nav,footer{font-size:13px}#msg{min-height:42px;padding:9px 4px;background:#102c32;color:#ffdb79;font-size:14px}#shade{position:fixed;inset:0;background:#091a20bc;display:grid;place-items:center;padding:12px;overflow:auto}#shade[hidden]{display:none}article{width:min(420px,100%);padding:22px 16px;background:#143e42;border:3px solid #ffca73;border-radius:24px;box-shadow:0 9px #a9432b}article small{letter-spacing:3px;color:#89eed2}article p{font-weight:600;line-height:1.48}article button{margin:5px 2px}.main{display:block;width:100%;font-size:19px;color:#472720;background:#ffbe46;box-shadow:0 5px #c45a30}.sign{font-size:42px;line-height:1.3}.row{display:flex;gap:6px}.row button{flex:1;font-size:13px}#orders{color:#96ffde}#tips{font-size:12px;color:#b9e9dc} @keyframes pulse{to{box-shadow:0 0 14px #72ffac,0 5px #45292b}}@media(max-height:700px){main{width:min(100%,495px)}header,nav,footer{padding:4px 6px}#tickets{min-height:115px}}@media(orientation:landscape) and (max-height:550px){main{max-width:none;display:grid;grid-template-columns:40% 60%;align-content:center}canvas{grid-column:2;grid-row:1/7;max-height:100svh}header,nav,#tickets,#msg,footer,#tips{grid-column:1}header h1{font-size:14px}#tickets span{font-size:11px}#tickets{gap:3px;padding:5px}#tickets button{font-size:11px}#tips{display:none}}
+</style>
+<main><header><h1>Rush Hour Diner</h1><span id=clock>1:00</span><b id=money>$0</b><button id=pause aria-label="Pause game">Ⅱ</button></header>
+<nav><span id=level>Breakfast</span><span id=orders></span><span id=combo></span></nav>
+<div id=tickets></div><canvas width=880 height=704 aria-label="Kitchen. Tap a station to start or pick up food."></canvas>
+<div id=msg></div><footer><span id=queue></span><button id=cancel>Undo last</button><button id=serve>Serve ready ↗</button></footer><div id=tips>Tap a ticket to prioritize it · 1–6 stations · Space serves</div></main>
+<div id=shade><article id=panel></article></div>
+<script>
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),g=canvas.getContext('2d');g.scale(2,2);
+const food=[['🍔','Burger',9,9],['🍟','Fries',5,5],['🥤','Soda',2,3],['🍕','Pizza',12,12],['🥗','Salad',4,5],['🍨','Sundae',3,5]];
+const shifts=[['First light',65,4,3,11,30],['Lunch crowd',72,6,4,9,28],['After school',80,8,5,8,26],['Dinner rush',85,10,6,7,24],['Last train',96,12,6,6,23]];
+let save={level:0,cash:0,up:[0,0,0],best:[]},stored=true;
+try{Object.assign(save,JSON.parse(localStorage.rushHourDiner||'{}'))}catch{}
+function persist(){try{localStorage.rushHourDiner=JSON.stringify(save)}catch{stored=false}}
+let lv=0,s,chef,stations,bills,jobs,focus,t,profit,served,lost,combo,serial,next,mode='menu',last=0,notice='',until=0,fx=[],burns=0;
+function tell(str){notice=str;until=t+2}
+function panel(html){$('shade').hidden=false;$('panel').innerHTML=html}
+function button(name,action,cls=''){return '<button class="'+cls+'" onclick="'+action+'">'+name+'</button>'}
+function title(){mode='menu';panel('<small>★ OPEN 24 HOURS ★</small><div class=sign>🍔 🍟 🥤</div><h1>Rush Hour<br>Diner</h1><p>Serve <b>'+s[2]+' orders</b> in '+s[1]+' seconds and stay profitable. Start the burger first, then cook the fries and pour a soda while it sizzles.</p><p>Tap a station to cook. Tap again on <b>READY</b> to plate it. Tap a green ticket to serve. Queue up to four errands.</p>'+button('Start shift '+(lv+1)+' · '+s[0],'start('+lv+')','main')+'<div class=row>'+shifts.map((v,i)=>button((i<save.level||i===4&&save.won?'★ ':'')+(i+1),i<=save.level?'chooseShift('+i+')':'locked()')).join('')+'</div>'+button('Equipment · $'+save.cash,'shop()')+' '+button('How to play','help()')+'<div id=note>'+(stored?'Best shift profit $'+(save.best[lv]||0):'Progress lasts this session')+'</div>')}
+function locked(){$('note').textContent='Finish the previous shift to unlock this one.'}
+function chooseShift(i){reset(i);title()}
+function help(){panel('<h2>Kitchen rules</h2><p>Each station cooks one portion at a time. A number on the station shows your place in the queue. You can start food before a customer orders.</p><p>Tap an unfinished ticket to give it first choice of the next dish. Food stays safe once plated. Uncollected food spoils and costs $2. A walkout costs $5 and breaks your streak.</p><p>Serve quickly for tips. The clock stops when you pause. Buy upgrades between shifts with your earnings.</p>'+button('Back','title()','main'))}
+function shop(){panel('<small>AVAILABLE $'+save.cash+'</small><h2>Equipment</h2>'+['Running shoes · move faster','Hot plates · longer pickup window','Fast prep · cook faster'].map((name,i)=>'<p>'+name+'<br>'+button(save.up[i]>=3?'Max level':'Level '+save.up[i]+' · Buy $'+cost(i),'buy('+i+')')+'</p>').join('')+'<div id=note></div>'+button('Back','title()','main'))}
+function cost(i){return 35+save.up[i]*35}
+function buy(i){if(save.up[i]>=3)return;if(save.cash<cost(i)){$('note').textContent='Earn more on your next shift';return}save.cash-=cost(i);save.up[i]++;persist();shop()}
+function reset(i){lv=i;s=shifts[i];chef={x:220,y:190};bills=[];jobs=[];fx=[];t=served=profit=combo=lost=burns=serial=next=focus=0;until=0;
+ stations=food.map(([icon,name,time,value],i)=>({i,icon,name,time:time*(1-save.up[2]*.08),value,x:i%2?369:71,y:76+Math.floor(i/2)*108,ready:0}));addOrder();hud();draw()}
+function start(i){reset(i);mode='play';last=0;$('shade').hidden=true}
+function addOrder(){
+ const n=serial++,ids=[];
+ if(s[1]-t<14)ids.push(1,2);else if(n===0&&lv===0)ids.push(0,1,2);else{
+ const count=(lv>=2&&n%2===0||lv===4&&n%3)?3:2;
+ while(ids.length<count){const k=Math.floor(Math.random()*s[3]);if(!ids.includes(k)&&!(k===3&&bills.some(b=>b.ids.includes(3))&&s[3]>=4))ids.push(k)}
+ ids.sort((a,b)=>food[b][2]-food[a][2])
+ }
+ bills.push({id:n+1,ids,got:[],due:t+Math.min(s[1]-t,s[5]+(ids.length===3?3:0))});next=t+s[4]
+}
+const full=b=>b.got.length===b.ids.length;
+function enqueue(k){
+ if(mode!=='play')return;
+ if(k>=s[3])return tell('New stations open on later shifts');
+ if(jobs.length>=4)return tell('Queue full · Undo last to change it');
+ if(jobs.includes(k))return;
+ if(k>=0&&stations[k].ready>t)return tell('Still cooking · start another item');
+ if(k<0&&!bills.some(b=>b.id===-k&&full(b)))return;
+ jobs.push(k)
+}
+function ticket(id){let b=bills.find(b=>b.id===id);if(!b)return;if(full(b))enqueue(-id);else{focus=focus===id?0:id;tell(focus?'Priority ticket #'+id:'Oldest ticket first')}}
+$('tickets').onclick=e=>{const b=e.target.closest('button');if(b)ticket(+b.dataset.id)}
+$('serve').onclick=()=>{const b=bills.find(b=>full(b)&&!jobs.includes(-b.id));if(b)enqueue(-b.id);else tell('Plate all the items on a ticket first')};
+$('cancel').onclick=()=>jobs.pop();
+function flash(x,y,msg){fx.push({x,y,msg,end:t+1.1})}
+function action(k){
+ if(k<0){
+ const b=bills.find(b=>b.id===-k);if(!b||!full(b))return;
+ const amt=b.ids.reduce((n,i)=>n+food[i][3],0)+Math.min(5,combo)+Math.ceil((b.due-t)/6);
+ profit+=amt;served++;combo++;flash(220,75,'+$'+amt);bills.splice(bills.indexOf(b),1);if(focus===b.id)focus=0;tell('Served #'+b.id+' · +$'+amt);return
+ }
+ const a=stations[k];
+ if(!a.ready){a.ready=t+a.time;return}
+ if(a.ready>t)return;
+ const accepts=b=>b.ids.includes(k)&&!b.got.includes(k);
+ const b=bills.find(b=>b.id===focus&&accepts(b))||bills.find(accepts);
+ if(!b)return tell('Nobody needs '+a.name+' yet');
+ b.got.push(k);a.ready=0;flash(a.x,a.y,'#'+b.id);if(full(b))tell('Order #'+b.id+' ready! Tap the green ticket')
+}
+function tick(dt){
+ t=Math.min(s[1],t+dt);
+ for(const b of [...bills])if(b.due<=t){lost++;profit-=5;combo=0;jobs=jobs.filter(k=>k!==-b.id);bills.splice(bills.indexOf(b),1);if(focus===b.id)focus=0;tell('Walkout! −$5')}
+ if(t>=next&&bills.length<3&&s[1]-t>7)addOrder();
+ for(const a of stations)if(a.ready&&t>a.ready+hold()){a.ready=0;profit-=2;burns++;jobs=jobs.filter(k=>k!==a.i);flash(a.x,a.y,'−$2');tell(a.name+' spoiled!')}
+ if(jobs.length){
+ const k=jobs[0],x=k<0?220:k%2?287:153,y=k<0?45:stations[k].y,dx=x-chef.x,dy=y-chef.y,d=Math.hypot(dx,dy),step=dt*(265+save.up[0]*52);
+ if(d<=step){chef.x=x;chef.y=y;jobs.shift();action(k)}else{chef.x+=dx*step/d;chef.y+=dy*step/d}
+ }
+ fx=fx.filter(f=>f.end>t);
+ if(t>=s[1]||!bills.length&&Math.max(next,t)>=s[1]-7)finish()
+}
+const hold=()=>13+save.up[1]*3;
+function finish(){
+ mode='end';const win=served>=s[2]&&profit>0;save.cash+=Math.max(0,profit);save.best[lv]=Math.max(save.best[lv]||0,profit);if(win&&lv===4)save.won=true;if(win)save.level=Math.max(save.level,Math.min(4,lv+1));persist();
+ panel('<small>SHIFT '+(lv+1)+' / 5</small><h2>'+(win?lv===4?'Diner legend!':'Shift cleared!':'Closing time')+'</h2><p>'+served+' / '+s[2]+' served · '+lost+' walkouts<br>'+burns+' spoiled · Profit $'+profit+'</p><p>'+(win?lv===4?'You beat all five rushes! Chase a record profit.':'Next shift unlocked.':'Serve '+s[2]+' tickets and finish above $0. Keep the slow stations busy.')+'</p>'+button(win&&lv<4?'Next shift':'Try again','start('+(win&&lv<4?lv+1:lv)+')','main')+button('Equipment · $'+save.cash,'shop()')+button('Menu','chooseShift('+save.level+')'))
+}
+function pause(){if(mode!=='play')return;mode='pause';panel('<h2>On break</h2><p>Your timers are frozen.</p>'+button('Resume','resume()','main')+button('Restart','start('+lv+')')+button('Menu','title()'))}
+function resume(){last=0;mode='play';$('shade').hidden=true}
+$('pause').onclick=pause;window.addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+window.addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='Escape')return mode==='pause'?resume():pause();if(mode!=='play')return;if(e.key>='1'&&e.key<='6')enqueue(+e.key-1);if(e.code==='Space'){e.preventDefault();$('serve').click()}if(e.key==='Backspace')jobs.pop()})
+canvas.onpointerdown=e=>{let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*440/r.width,y=(e.clientY-r.top)*352/r.height;for(const a of stations)if(Math.abs(a.x-x)<68&&Math.abs(a.y-y)<53)enqueue(a.i);if(x>145&&x<295&&y<65)$('serve').click()}
+function hud(){
+ const left=Math.max(0,Math.ceil(s[1]-t));
+ $('clock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('money').textContent='$'+profit;
+ $('level').textContent=(lv+1)+' · '+s[0];$('orders').textContent=served+'/'+s[2]+' served';$('combo').textContent='🔥 '+combo;
+ let html=bills.map(b=>'<button data-id="'+b.id+'" class="'+(full(b)?'done':b.id===focus?'pick':'')+'"><strong>'+Math.ceil(b.due-t)+'s</strong>'+(full(b)?'SERVE':'#'+b.id)+(b.ids.map(k=>'<span>'+food[k][0]+' '+(b.got.includes(k)?'<del>'+food[k][1]+'</del> ✓':food[k][1])+'</span>').join(''))+'<i style="width:'+Math.min(100,Math.ceil(100*(b.due-t)/s[5]))+'%"></i></button>').join('');
+ if(html!==$('tickets').dataset.last&&!document.querySelector('#tickets :active')){$('tickets').innerHTML=html;$('tickets').dataset.last=html}
+ $('queue').textContent='Queue '+jobs.length+'/4';$('msg').textContent=t<until?notice:bills.some(full)?'Tap a green ticket to serve!':stations.some(a=>a.ready&&a.ready<=t)?'Tap READY to plate the dish':t<4?'Start the slowest item first':bills.length===3?'All tables full · focus on the shortest timer':s[1]-next<=7?'Final tickets · beat the clock!':t<next?'Next customer in '+Math.ceil(next-t)+'s':'Keep the orders moving'
+}
+function box(x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function label(str,x,y,size,color='#fff1cf'){g.textAlign='center';g.fillStyle=color;g.font='900 '+size+'px system-ui';g.fillText(str,x,y)}
+function draw(){
+ for(let i=0;i<12;i++)for(let j=0;j<10;j++)box(i*38,j*38,38,38,0,(i+j)%2?'#d3bd99':'#e2d0ae')
+ box(0,0,440,32,0,'#763c30');box(144,1,152,28,6,'#bd5940');label('ORDER PICKUP',220,21,14)
+ for(const a of stations){
+ const {x,y,i,icon,name,ready}=a,locked=i>=s[3],done=ready&&ready<=t,life=ready+hold()-t;
+ box(x-64,y-45,128,98,13,'#67443b');box(x-64,y-49,128,96,13,locked?'#7d8073':done?'#47e6aa':'#528486');box(x-59,y-44,118,86,9,'#16363b');
+ if(locked){label('🔒',x,y,24);label('Shift '+(i-1),x,y+24,14);continue}
+ label(i+1+'  '+name,x,y-27,14);label(icon,x,y+10,34);
+ label(!ready?a.time.toFixed(1)+'s · Cook':done?'READY '+Math.ceil(life):Math.ceil(ready-t)+'s',x,y+31,15,done?life<3?'#ff7769':'#70ffc9':'#ffcd66');
+ if(ready)box(x-55,y+34,110*(done?life/hold():1-(ready-t)/a.time),5,3,done?'#73ffd1':'#ffab36')
+ if(jobs.includes(i)){box(x+32,y-47,30,30,15,'#ed5a31');label(jobs.indexOf(i)+1,x+47,y-26,18)}
+ }
+ const {x,y}=chef;
+ box(x-23,y-11,48,43,21,'#362a2355');g.save();g.translate(x,y+(jobs.length?Math.sin(t*24)*2:0));
+ for(const sign of [-1,1]){box(sign*12-6,10+sign*Math.sin(t*24)*(jobs.length?5:0),13,14,6,'#292631');box(sign*20-6,-4,12,20,6,'#bd7042')}
+ box(-19,-14,38,34,13,'#953b2e');box(-16,-16,32,30,13,'#ffb271');box(-10,0,4,5,2,'#432933');box(6,0,4,5,2,'#432933');box(-17,-19,34,14,4,'#ffe2b8');
+ for(const i of [-1,1,0])box(i*12-12,-33+Math.abs(i)*4,24,21,11,'#fffbee');g.restore()
+ for(const f of fx)label(f.msg,f.x,f.y-20-(1.1-f.end+t)*22,20,'#ffce58')
+}
+function frame(now){if(mode==='play'){if(last)tick(Math.min(.1,(now-last)/1000));hud();draw()}last=now;requestAnimationFrame(frame)}
+chooseShift(save.level);requestAnimationFrame(frame)
+</script></html>
