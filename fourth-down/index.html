@@ -1,9 +1,10 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Fourth Down • Harbor Stadium</title>
 <style>*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;overflow:hidden;background:#09162a;color:white;font: bold 17px system-ui}canvas{display:block;margin:0 auto;width:calc(100vw - 2 * max(env(safe-area-inset-left),env(safe-area-inset-right)));height:calc(100dvh - 32px - env(safe-area-inset-bottom));outline:none}#rotate,#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#09162a;gap:15px}b{color:#ffc344;font-size:32px}#rotate{display:none}@media(orientation:portrait){#rotate{display:grid}}header{height:32px;position:relative;background:#0d2339;z-index:3;padding-left:max(14px,env(safe-area-inset-left))}a{color:#ffca62;display:inline-block;line-height:32px;text-decoration:none;font-size:15px}</style><header><a href="/">← Back to Arcade</a></header>
 <canvas id="field" tabindex="0"></canvas><div id="load"><b>FOURTH DOWN</b><span id="pct">Loading Harbor Stadium</span></div><div id="rotate"><b>FOURTH DOWN</b>Turn your phone sideways to play.</div>
-<script src="Build/Phone.loader.js?season=8"></script><script>
+<script src="Build/Phone.loader.js?season=11"></script><script>
 const canvas=document.querySelector('canvas');canvas.oncontextmenu=e=>e.preventDefault();
-createUnityInstance(canvas,{dataUrl:'Build/Phone.data?season=8',frameworkUrl:'Build/Phone.framework.js?season=8',codeUrl:'Build/Phone.wasm?season=8',streamingAssetsUrl:'StreamingAssets',companyName:'Copperleaf',productName:'FourthDown',productVersion:'1.0',devicePixelRatio:Math.min(devicePixelRatio,1.5)},p=>document.querySelector('#pct').textContent='Harbor Stadium   '+Math.round(p*100)+'%').then(game=>{
+createUnityInstance(canvas,{dataUrl:'Build/Phone.data?season=11',frameworkUrl:'Build/Phone.framework.js?season=11',codeUrl:'Build/Phone.wasm?season=11',streamingAssetsUrl:'StreamingAssets',companyName:'Copperleaf',productName:'FourthDown',productVersion:'1.0',devicePixelRatio:Math.min(devicePixelRatio,1.5)},p=>document.querySelector('#pct').textContent='Harbor Stadium   '+Math.round(p*100)+'%').then(game=>{
+if(matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints && innerWidth<1100))setTimeout(()=>game.SendMessage('FieldInput','UseTouch',1),2750);
 let mask=0;
 function updateKeys(e){
  const bit={ArrowLeft:1,ArrowRight:2,ArrowUp:4,ArrowDown:8}[e.key];
