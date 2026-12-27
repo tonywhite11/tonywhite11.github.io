@@ -5,13 +5,49 @@ h1{margin:0;font:italic 950 clamp(40px,min(9vw,13vh),144px)/.96 system-ui;letter
 @media(max-height:510px){#panel{gap:1.8vh}#help,#desc{line-height:1.3;max-width:66vw}button,a{padding:.55em .85em}#actions{top:2%;right:2%}}
 @media(orientation:portrait){#panel{background:#081f36c9}#help,#desc{max-width:90vw}#turn{display:block;color:#ffce78}#actions{top:15%;right:4%}#reel{position:absolute;bottom:115%;left:50%;transform:translateX(-50%)}.stick{width:35vw}}
 [hidden]{display:none!important}
-</style>
+#panel .row{flex-wrap:wrap}#manual{color:#ffcf78;border-color:#ffbc4e}
+#sticks,.desktop #sticks{display:flex;inset:auto auto max(9px,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);gap:clamp(10px,3vw,38px);align-items:flex-end;justify-content:center}
+.stick{--tone:#78ffdf;width:clamp(116px,29vh,150px);background:radial-gradient(circle,#102a40e6 30%,#082238ad 31%,#081f32ef 70%);box-shadow:0 3px 15px #07162266,inset 0 0 0 4px #173f50;border:2px solid var(--tone);cursor:grab}
+#right{--tone:#ffc251}.stick b{position:absolute;top:-21px;font-size:11px;letter-spacing:1.4px;background:#071e30ed;border-radius:7px;color:var(--tone);padding:3px 9px;white-space:nowrap}
+.stick i{background:radial-gradient(circle at 40% 27%,white,var(--tone) 46%,#40738b);border:2px solid #ffffffa0;box-shadow:0 4px 8px #0009;z-index:1}
+.stick span{top:7%;font:800 10px system-ui;pointer-events:none}
+.stick span+span{top:auto;bottom:7%}
+.stick:before,.stick:after{position:absolute;color:var(--tone);font-size:20px;line-height:1;left:7%;content:'◀'}
+.stick:after{content:'▶';left:auto;right:7%}
+#right:before{content:'↶';font-size:24px}#right:after{content:'↷';font-size:24px}
+.stick:active{cursor:grabbing;box-shadow:0 0 16px var(--tone)}
+#actions{position:static;display:grid;grid-template-columns:1fr 1fr;gap:5px;width:clamp(190px,25vw,228px);padding:5px;background:#031a2aaa;border-radius:15px}
+#actions button{min-height:42px;padding:4px;font-size:clamp(12px,1.1vw,15px);background:#092838ed}
+#actions button:active,#actions button:hover,#actions .held{background:#186e86}
+#actions #face{color:#80ffde}#actions #controls{color:#ffcf78}
+#reel{display:contents}#reel button{color:#ffe3a5}
+dialog{color:#f5fcff;background:linear-gradient(135deg,#123b51,#051c2e 80%);border:1px solid #6896a7;border-radius:19px;width:min(680px,95vw);max-height:95dvh;padding:clamp(13px,3vh,25px);touch-action:pan-y;overflow:auto;font-size:clamp(13px,1.12vw,16px);line-height:1.4}
+dialog *{touch-action:pan-y}dialog::backdrop{background:#03111dc9}
+dialog h2,dialog p{margin:0}dialog h2{font-style:italic;font-size:1.58em}dialog p{margin:.55em 0;color:#ddedf4}
+.instructions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:.7em 0}
+.instructions div{padding:10px 13px;background:#041e30;border-radius:10px;border-top:3px solid #78ffdf}.instructions div+div{border-color:#ffc251}
+.instructions strong{display:block;color:#78ffdf;font-size:1.1em;margin-bottom:4px}.instructions div+div strong{color:#ffc251}
+dialog footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}#closeHelp{background:#ffc251;color:#081e2e;min-width:108px}
+@media(max-width:550px){#sticks,.desktop #sticks{gap:10px;align-items:center;width:100%;justify-content:space-around}.stick{width:clamp(92px,30vw,134px)}#actions{width:28vw;grid-template-columns:1fr;gap:3px}#actions button{min-height:35px}#reel{position:absolute;display:flex;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%)}#reel button{width:104px}#panel button,#panel a{padding:.65em}dialog footer{flex-wrap:wrap}}
+@media(max-height:410px){dialog{font-size:12px;padding:10px 16px}.instructions{margin:.4em 0}.instructions div{padding:6px 10px}dialog p{margin:.35em 0}dialog footer{margin-top:4px}#actions button{min-height:38px}#panel{gap:1.25vh}}@media(max-height:370px) and (orientation:landscape){#actions{gap:3px;padding:3px}#actions button{min-height:35px}.stick{width:107px}#sticks,.desktop #sticks{bottom:5px}.stick span{font-size:9px}}</style>
 <canvas id=flight tabindex=0></canvas><canvas id=overlay></canvas>
 <div id=panel hidden><small id=badge></small><h1 id=title>HIGHLINE</h1><div class=row><button id=prev aria-label="Previous mission">◀</button><span id=name></span><button id=next aria-label="Next mission">▶</button></div>
 <div id=desc></div><div id=help></div><div id=turn>Rotate your phone for a wider view.</div>
-<div class=row><button id=go>Launch</button><button id=practice>Practice</button><button id=audio>Sound</button><a href="https://tonywhite11.github.io/">Arcade</a></div></div>
-<div id=fly hidden><div id=actions><button id=face>Face target</button><button id=view>View</button><button id=pause>Pause</button></div>
-<div id=sticks><div id=left class=stick><span>FORWARD</span><span>BACK</span><i></i></div><div id=reel><button id=down>F ↓ Line</button><button id=up>R ↑ Line</button></div><div class=stick id=right><span>CLIMB</span><span>DESCEND</span><i></i></div></div></div>
+<div class=row><button id=go>Launch</button><button id=practice>Practice</button><button id=manual>Controls</button><button id=audio>Sound</button><a href="https://tonywhite11.github.io/">Arcade</a></div></div>
+<div id=fly hidden><div id=sticks>
+<div id=left class=stick aria-label="Steer"><b>STEER</b><span>FORWARD</span><span>BACK</span><i></i></div>
+<div id=actions><button id=face>Face target</button><button id=view>Camera</button>
+<div id=reel hidden><button id=down>↓ Lower</button><button id=up>↑ Raise</button></div>
+<button id=controls>Controls</button><button id=pause>Pause</button></div>
+<div class=stick id=right aria-label="Lift and turn"><b>LIFT + TURN</b><span>CLIMB</span><span>DESCEND</span><i></i></div>
+</div></div>
+<dialog id=guide aria-labelledby=guideTitle>
+<h2 id=guideTitle>Flight controls</h2>
+<p id=firstStep>Start with the right stick. Push up to climb above the trees, then steer.</p>
+<div class=instructions><div><strong>Left stick · Steer</strong>↑ ↓ Forward and back<br>◀ ▶ Slide sideways<br>Keys · WASD or arrows</div><div><strong>Right stick · Lift</strong>↑ ↓ Climb and descend<br>↶ ↷ Turn left and right<br>Keys · Space / Shift · Q / E</div></div>
+<p><b>Release to hover.</b> Begin braking 40 m out. Face target (T) points the nose toward your next stop. Camera (C) cycles chase, cockpit and down.</p>
+<p><b>Rescue.</b> Land gently on the amber marker or hold Lower (F) until the basket is 1.5 m above the survivor. Hold steady for 2 seconds. Raise (R) the line and land at the green base.</p>
+<footer><span>H · Controls &nbsp; Esc · Pause</span><button id=closeHelp>Back</button></footer></dialog>
 <div id=loader><small>North range • Flight operations</small><h1>HIGHLINE</h1><b id=progress>Preparing helicopter…</b><a href="https://tonywhite11.github.io/">Back to arcade</a></div>
 <script src="Flight/Build/Flight.loader.js"></script><script>
 const $=id=>document.getElementById(id),cn=$('flight'),hud=$('overlay'),ctx=hud.getContext('2d'),touch=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches
@@ -22,9 +58,9 @@ try{Object.assign(save,JSON.parse(localStorage.hlAlpine1||'{}'))}catch{}
 function persist(){try{localStorage.hlAlpine1=JSON.stringify(save)}catch{}}
 m=Math.min(5,save.unlock)
 function order(s){game?.SendMessage('Air','Order',s)}
-let grounded=true
-function flush(){let s=(grounded?[0,0,...controls.slice(2)]:controls).join(',');if(game&&s!==last){last=s;game.SendMessage('Air','Control',s)}}
-function release(){keys={};controls.fill(0);flush();document.querySelectorAll('.stick i').forEach(a=>a.style.transform='');document.querySelectorAll('.held').forEach(a=>a.classList.remove('held'))}
+let grounded=true,keyAxes=[0,0,0,0,0]
+function flush(){let s=controls.map((v,i)=>grounded&&i<2?0:v||keyAxes[i]).join(',');if(game&&s!==last){last=s;game.SendMessage('Air','Control',s)}}
+function release(){keys={};keyAxes.fill(0);controls.fill(0);flush();document.querySelectorAll('.stick i').forEach(a=>a.style.transform='');document.querySelectorAll('.held').forEach(a=>a.classList.remove('held'))}
 function audio(){if(!sound&&window.AudioContext){sound=new AudioContext();volume=sound.createGain();volume.gain.value=0;volume.connect(sound.destination)
 for(let hz of [47,91,139,216]){let o=sound.createOscillator(),g=sound.createGain(),l=sound.createOscillator(),a=sound.createGain();l.frequency.value=19;a.gain.value=.022;g.gain.value=.026;l.connect(a).connect(g.gain);o.frequency.value=hz;o.connect(g).connect(volume);l.start();o.start()}}sound?.resume()}
 function show(s){
@@ -37,10 +73,30 @@ function show(s){
  $('name').textContent='0'+(m+1)+'   '+names[m]+(save.best[m]?'  ·  '+save.best[m]+'s':'')
  $('prev').disabled=!!s||!m;$('next').disabled=!!s||m>=Math.min(5,save.unlock)
  $('desc').textContent=([,,, 'Safe delivery in '+Math.ceil(data[5]||0)+' seconds.','Fuel exhausted.','Hard landing. Brake before touchdown.','Outside the rescue area.','Tree or building strike. Climb above the rooftops.','Cable car collision. Approach from above.','Basket grounded. Raise the line.'][s]||brief[m])
- $('help').textContent=(touch?'Left thumb steers. Right thumb adjusts height and turns. Release both to hover.':'WASD steer · Space / Ctrl lift and descend · Q / E turn · T face target · C view · F / R lower and raise · Esc pause.')+' Climb first, then steer above the trees, brake early and return to the green base with the line raised.'
+ $('help').textContent=touch?'Right stick up to climb. Left stick to steer. Release to hover.':'Drag the sticks or use Space to climb and WASD to steer. Release to hover.'
  $('go').textContent=s===2?'Resume':s===3&&!free&&m<5?'Next flight':s?'Retry':'Launch'
  $('practice').textContent=s?'Missions':'Practice';$('audio').textContent=save.mute?'Muted':'Sound on'}
-function start(f){audio();free=f;grounded=true;release();order('go'+(m+(f?6:0)));show(1)}
+let afterHelp=null,seenHelp=false
+try{seenHelp=localStorage.highlineGuide==='1'}catch{}
+function help(action=null){
+ if($('guide').open)return
+ const flying=st===1
+ if(flying){release();order('pause');if(volume)volume.gain.setTargetAtTime(0,sound.currentTime,.05)}
+ afterHelp=action||(flying?()=>{order('resume');show(1)}:null)
+ $('closeHelp').textContent=action?'Take off':flying?'Resume':'Back'
+ $('firstStep').textContent=touch?'Drag the right stick up to climb above the trees, then steer.':'Drag the sticks with your mouse or hold Space to climb, then steer.'
+ $('guide').showModal();$('guide').scrollTop=0
+}
+function dismiss(proceed=true){
+ if(!$('guide').open)return
+ $('guide').close();seenHelp=true;try{localStorage.highlineGuide='1'}catch{}
+ const callback=afterHelp;afterHelp=null
+ if(proceed&&callback)callback()
+}
+$('closeHelp').onclick=()=>dismiss()
+$('guide').oncancel=e=>{e.preventDefault();dismiss(st===1)}
+$('manual').onclick=$('controls').onclick=()=>help()
+function start(f){audio();if(!seenHelp)return help(()=>start(f));free=f;grounded=true;release();order('go'+(m+(f?6:0)));show(1)}
 $('go').onclick=()=>{if(st===2){order('resume');show(1);return}if(st===3&&!free&&m<5)m++;start(st?free:false)}
 $('practice').onclick=()=>{if(!st)return start(true);order('menu');free=false;show(0)}
 $('audio').onclick=()=>{save.mute=!save.mute;persist();show(st)}
@@ -49,7 +105,7 @@ $('pause').onclick=()=>{if(st===1){order('pause');show(2)}}
 $('face').onclick=()=>order('face');$('view').onclick=()=>order('view')
 for(let [id,i] of [['left',0],['right',2],['down',4],['up',4]]){
  let a=$(id),owner=null
- function move(e){if(owner!==e.pointerId||st!==1)return
+ function move(e){if(owner!==e.pointerId||st!==1||$("guide").open)return
  if(i===4){controls[4]=id==='down'?100:-100;a.classList.add('held')}
  else{let b=a.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=.5-(e.clientY-b.top)/b.height,h=Math.max(.32,Math.hypot(x,y));x/=h;y/=h
  let axis=q=>Math.abs(q)<.13?0:Math.round(100*q)
@@ -57,14 +113,17 @@ for(let [id,i] of [['left',0],['right',2],['down',4],['up',4]]){
  flush()}
  a.onpointerdown=e=>{owner=e.pointerId;if(e.isTrusted)a.setPointerCapture(owner);move(e)};a.onpointermove=move
  a.onlostpointercapture=a.onpointercancel=a.onpointerup=e=>{if(owner!==e.pointerId)return;owner=null;controls[i]=0;if(i!==4){controls[i+1]=0;a.lastElementChild.style.transform=''}a.classList.remove('held');flush()}}
-function keyboard(e){if(e.code==='Escape'&&e.type==='keydown'&&!e.repeat){if(st===1)$('pause').click();else if(st===2)$('go').click();return}
+function keyboard(e){
+ if($('guide').open){if(e.type==='keydown'&&!e.repeat&&['Escape','KeyH'].includes(e.code)){e.preventDefault();dismiss(st===1)}return}
+ if(e.code==='KeyH'&&e.type==='keydown'&&!e.repeat){help();return}
+ if(e.code==='Escape'&&e.type==='keydown'&&!e.repeat){if(st===1)$('pause').click();else if(st===2)$('go').click();return}
  if(st!==1)return
  e.preventDefault();keys[e.code]=e.type==='keydown'
  if(!e.repeat&&keys[e.code]){if(e.code==='KeyC')order('view');if(e.code==='KeyT')order('face')}
  const k=(...codes)=>codes.some(v=>keys[v])?100:0
- controls=[k('KeyD','ArrowRight')-k('KeyA','ArrowLeft'),k('KeyW','ArrowUp')-k('KeyS','ArrowDown'),k('Space')-k('ControlLeft','ShiftLeft'),k('KeyE')-k('KeyQ'),k('KeyF')-k('KeyR')];flush()}
+ keyAxes=[k('KeyD','ArrowRight')-k('KeyA','ArrowLeft'),k('KeyW','ArrowUp')-k('KeyS','ArrowDown'),k('Space')-k('ControlLeft','ShiftLeft'),k('KeyE')-k('KeyQ'),k('KeyF')-k('KeyR')];flush()}
 addEventListener('keydown',keyboard,true);addEventListener('keyup',keyboard,true)
-onblur=()=>{if(st===1)$('pause').click()}
+onblur=()=>{if(st===1){if($('guide').open)dismiss(false);$('pause').click()}}
 function draw(a){
  let w=innerWidth,h=innerHeight,k=Math.min(2,devicePixelRatio);if(hud.width!==Math.round(w*k)||hud.height!==Math.round(h*k)){hud.width=Math.round(w*k);hud.height=Math.round(h*k)}
  let q=ctx;q.setTransform(k,0,0,k,0,0);q.clearRect(0,0,w,h)
@@ -79,14 +138,14 @@ function draw(a){
  if(tx>0&&tx<w&&ty>0&&ty<h){circle(tx,ty,17,ink);circle(tx,ty,15,g?orange:mint)}
  if(view===2){circle(w/2,h/2,22,ice);box(w/2-2,h/2-2,4,4,mint)}
  if(view===1){for(let j of [-1,1]){q.beginPath();q.moveTo(w*.5+j*w*.24,0);q.lineTo(w*.5+j*w*.44,h);q.lineWidth=12;q.strokeStyle=ink;q.stroke()}box(w/2-35,h/2,70,2,mint)}
- let width=Math.min(w-14,small?w:Math.min(445,w-268));box(7,7,width,56,ink)
+ let width=Math.min(w-14,445);box(7,7,width,56,ink)
  text((g?winch?'WINCH':'LAND':'BASE')+'  '+Math.round(d)+'m   '+(z<0?'BEHIND':x>4?'RIGHT':x< -4?'LEFT':'AHEAD')+'   /   '+(free?'PRACTICE':Math.ceil(f)+'s fuel')+'   /   '+n+' aboard',17,27,fs,g?orange:mint)
  text('Height '+alt.toFixed(1)+'m   Lift '+vy.toFixed(1)+'   Speed '+Math.round(Math.hypot(vx,vz))+'   Wind '+wind.toFixed(1),17,50,fs)
  let rad=h<490?37:52,cx=rad+15,cy=rad+76;circle(cx,cy,rad,ice);q.fillStyle=ink;q.fill()
  box(cx-5,cy,10,1,ice);box(cx,cy-5,1,10,ice)
  for(let i=0;i<6;i++){if(i&&!(mask&(1<<i)))continue;let u=a[22+2*i],v=a[23+i*2],scale=(rad-5)/Math.max(44,Math.hypot(u,v));box(cx+u*scale-4,cy-v*scale-4,8,8,i?orange:mint)}
- let hint=grounded?(touch?'Push the right stick up to lift off':'Hold SPACE to lift off'):hold>0?'HOLD STEADY  •  '+Math.round(hold*50)+'%':r>.3&&(!winch||d>12)?'Raise the basket before flying away':d<10?winch?'Basket '+b.toFixed(1)+'m above target • Aim for 1.5m':'Brake and land gently':alt<15?'Climb above trees before flying':z<0?'Face target to turn around':'Brake about 40m before arrival'
- let by=small?h*.47:81;box(w/2-139,by-15,278,43,ink);text(hint,w/2,by+1,12,orange,'center');text((winch||r>0?'Line '+r.toFixed(1)+'m  •  ':'')+'Target Δ '+Math.round(y)+'m   /   Home ~'+Math.round(rtb)+'s',w/2,by+19,12,ice,'center')
+ let hint=grounded?(touch?'Push the right stick up to lift off':'Right stick ↑ or SPACE to lift off'):hold>0?'HOLD STEADY  •  '+Math.round(hold*50)+'%':r>.3&&(!winch||d>12)?'Raise the basket before flying away':d<10?winch?'Basket '+b.toFixed(1)+'m above target • Aim for 1.5m':'Brake and land gently':alt<15?'Climb above trees before flying':z<0?'Face target to turn around':'Brake about 40m before arrival'
+ let by=small?h*.36:81;box(w/2-139,by-15,278,43,ink);text(hint,w/2,by+1,12,orange,'center');text((winch||r>0?'Line '+r.toFixed(1)+'m  •  ':'')+'Target Δ '+Math.round(y)+'m   /   Home ~'+Math.round(rtb)+'s',w/2,by+19,12,ice,'center')
  $('reel').hidden=!winch&&r<.1
 }
 window.instruments=raw=>{
