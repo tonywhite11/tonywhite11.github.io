@@ -1,0 +1,193 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>DEEP SIX • Last Light</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;overflow:hidden;background:#0a2538;color:white;font:650 clamp(12px,1.25vw,17px) system-ui,sans-serif}#ocean,#overlay,#panel,#loader{position:fixed;inset:0;width:100%;height:100%;display:block}#overlay{pointer-events:none}button,a{cursor:pointer;font:inherit;color:inherit;background:#0b283de8;border:1px solid #d0f2ff77;border-radius:10px;padding:.7em 1em;min-height:42px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}button:active,.held,button:hover{background:#156484}button:disabled{opacity:.38}#panel,#loader{background:linear-gradient(90deg,#051c2cf7,#062235da 38%,transparent 89%);display:flex;flex-direction:column;justify-content:center;align-items:start;gap:2vh;padding:3vh max(5vw,env(safe-area-inset-left))}#loader{background:linear-gradient(90deg,#07172eec,#06223542),url(cover.webp) center/cover;z-index:8}
+h1{margin:0;font:italic 950 clamp(40px,min(9vw,13vh),144px)/.96 system-ui;letter-spacing:-.065em;text-shadow:0 6px 20px #04172780}small{color:#83f6ed;letter-spacing:.19em;text-transform:uppercase;font-weight:900}.row{display:flex;gap:8px;align-items:center}#desc,#help{max-width:min(61vw,590px);line-height:1.5}#help{font-size:.87em;color:#cae6ee}#desc{color:#ffda91}#go{background:#ffba47;color:#10263a;border-color:#ffe1a1;font-weight:900;min-width:117px}#name{min-width:min(21vw,235px);text-align:center;font-size:1.14em}#actions{position:fixed;right:3%;top:3%;display:flex;gap:6px}#sticks{position:fixed;inset:auto 4vw max(5vh,env(safe-area-inset-bottom));display:flex;justify-content:space-between;pointer-events:none}#sticks>*{pointer-events:auto}.stick{width:clamp(106px,32vh,168px);aspect-ratio:1;border-radius:100%;background:radial-gradient(circle,#13344cbb,#16344855);border:2px solid #e4fbff99;display:grid;place-items:center;position:relative}.stick i{background:#f7fcffdb;width:34%;height:34%;border-radius:50%;box-shadow:0 3px 9px #071c2d88;pointer-events:none}.stick span{position:absolute;font-size:11px;text-shadow:0 1px 4px #000;top:6%}.stick span+span{bottom:6%;top:auto}#reel{align-self:flex-end;display:flex;gap:6px}#reel button{min-height:49px}.desktop #sticks{display:none}#turn{display:none}#audio{min-width:58px}
+@media(max-height:510px){#panel{gap:1.8vh}#help,#desc{line-height:1.3;max-width:66vw}button,a{padding:.55em .85em}#actions{top:2%;right:2%}}
+@media(orientation:portrait){#panel{background:#081f36c9}#help,#desc{max-width:90vw}#turn{display:block;color:#ffce78}#actions{top:15%;right:4%}#reel{position:absolute;bottom:115%;left:50%;transform:translateX(-50%)}.stick{width:35vw}}
+[hidden]{display:none!important}
+#panel .row{flex-wrap:wrap}#manual{color:#ffcf78;border-color:#ffbc4e}
+#sticks,.desktop #sticks{display:flex;inset:auto auto max(9px,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);gap:clamp(10px,3vw,38px);align-items:flex-end;justify-content:center}
+.stick{--tone:#78ffdf;width:clamp(116px,29vh,150px);background:radial-gradient(circle,#102a40e6 30%,#082238ad 31%,#081f32ef 70%);box-shadow:0 3px 15px #07162266,inset 0 0 0 4px #173f50;border:2px solid var(--tone);cursor:grab}
+#right{--tone:#ffc251}.stick b{position:absolute;top:-21px;font-size:11px;letter-spacing:1.4px;background:#071e30ed;border-radius:7px;color:var(--tone);padding:3px 9px;white-space:nowrap}
+.stick i{background:radial-gradient(circle at 40% 27%,white,var(--tone) 46%,#40738b);border:2px solid #ffffffa0;box-shadow:0 4px 8px #0009;z-index:1}
+.stick span{top:7%;font:800 10px system-ui;pointer-events:none}
+.stick span+span{top:auto;bottom:7%}
+.stick:before,.stick:after{position:absolute;color:var(--tone);font-size:20px;line-height:1;left:7%;content:'◀'}
+.stick:after{content:'▶';left:auto;right:7%}
+#right:before{content:'↶';font-size:24px}#right:after{content:'↷';font-size:24px}
+.stick:active{cursor:grabbing;box-shadow:0 0 16px var(--tone)}
+#actions{position:static;display:grid;grid-template-columns:1fr 1fr;gap:5px;width:clamp(190px,25vw,228px);padding:5px;background:#031a2aaa;border-radius:15px}
+#actions button{min-height:42px;padding:4px;font-size:clamp(12px,1.1vw,15px);background:#092838ed}
+#actions button:active,#actions button:hover,#actions .held{background:#186e86}
+#actions #face{color:#80ffde}#actions #controls{color:#ffcf78}
+#reel{display:contents}#reel button{color:#ffe3a5}
+dialog{color:#f5fcff;background:linear-gradient(135deg,#123b51,#051c2e 80%);border:1px solid #6896a7;border-radius:19px;width:min(680px,95vw);max-height:95dvh;padding:clamp(13px,3vh,25px);touch-action:pan-y;overflow:auto;font-size:clamp(13px,1.12vw,16px);line-height:1.4}
+dialog *{touch-action:pan-y}dialog::backdrop{background:#03111dc9}
+dialog h2,dialog p{margin:0}dialog h2{font-style:italic;font-size:1.58em}dialog p{margin:.55em 0;color:#ddedf4}
+.instructions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:.7em 0}
+.instructions div{padding:10px 13px;background:#041e30;border-radius:10px;border-top:3px solid #78ffdf}.instructions div+div{border-color:#ffc251}
+.instructions strong{display:block;color:#78ffdf;font-size:1.1em;margin-bottom:4px}.instructions div+div strong{color:#ffc251}
+dialog footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}#closeHelp{background:#ffc251;color:#081e2e;min-width:108px}
+@media(max-width:550px){#sticks,.desktop #sticks{gap:10px;align-items:center;width:100%;justify-content:space-around}.stick{width:clamp(92px,30vw,134px)}#actions{width:28vw;grid-template-columns:1fr;gap:3px}#actions button{min-height:35px}#reel{position:absolute;display:flex;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%)}#reel button{width:104px}#panel button,#panel a{padding:.65em}dialog footer{flex-wrap:wrap}}
+@media(max-height:410px){dialog{font-size:12px;padding:10px 16px}.instructions{margin:.4em 0}.instructions div{padding:6px 10px}dialog p{margin:.35em 0}dialog footer{margin-top:4px}#actions button{min-height:38px}#panel{gap:1.25vh}}@media(max-height:370px) and (orientation:landscape){#actions{gap:3px;padding:3px}#actions button{min-height:35px}.stick{width:107px}#sticks,.desktop #sticks{bottom:5px}.stick span{font-size:9px}}
+#panel{background:linear-gradient(90deg,#021427f7,#052b40de 40%,#02122218);gap:clamp(7px,1.6vh,19px)}#actions{grid-template-columns:repeat(3,1fr);width:clamp(262px,36vw,318px)}#actions button{font-size:clamp(11px,1vw,14px);padding:4px 2px}
+#actions #take{background:#ffc155;color:#021424;font-weight:950}#actions .on{border-color:#65feda;color:#7afedc}#actions #take.ready{background:#75ffce}
+#sticks,.desktop #sticks{gap:clamp(8px,2vw,25px)}
+#desc{min-height:2.6em}#help{color:#9af2eb}#shop button{background:#062336cc;font-size:.9em}#shop button:disabled{opacity:.78}#shop button:not(:disabled){border-color:#6eeddb;color:#73ffe7}
+#notice{position:fixed;top:max(60px,16%);left:50%;transform:translateX(-50%);background:#03192ce8;border-radius:8px;color:#ffcf74;padding:7px;text-align:center;pointer-events:none;white-space:nowrap}#notice:empty{display:none}
+@media(max-height:460px){#panel{padding:2vh 4vw;gap:5px}#panel h1{font-size:10vh}#panel button,#panel a{min-height:37px;padding:6px 10px}#desc,#help{max-width:77vw;min-height:0}#actions button{min-height:36px}#sticks{bottom:4px}}
+@media(max-width:555px){#panel .row{gap:5px}#sticks,.desktop #sticks{align-items:end;gap:0;bottom:12px}#actions{position:absolute;bottom:calc(100% + 8px);width:min(340px,97vw)}#actions button{min-height:36px}#panel{background:#041c2edb}#notice{top:max(90px,21%);font-size:11px}#desc,#help{max-width:90vw}}
+</style>
+<canvas id=ocean tabindex=0></canvas><canvas id=overlay></canvas>
+<div id=panel hidden><small id=badge></small><h1 id=title>DEEP SIX</h1>
+<div class=row><button id=prev aria-label="Previous dive">◀</button><span id=name></span><button id=next aria-label="Next dive">▶</button></div>
+<div id=desc></div><div id=help></div>
+<div id=shop class=row></div><div id=turn>Rotate your phone for a wider view.</div>
+<div class=row><button id=go>Dive</button><button id=abort hidden>End dive</button><button id=manual>Controls</button><button id=audio>Sound on</button><a href="https://tonywhite11.github.io/">Arcade</a></div></div>
+<div id=fly hidden><div id=notice></div><div id=sticks>
+<div id=left class=stick><b>THRUST</b><span>FORWARD</span><span>REVERSE</span><i></i></div>
+<div id=actions>
+<button id=face>Face target</button><button id=take>Recover</button><button id=ping>Sonar</button>
+<button id=light>Light on</button><button id=boost>Boost</button><button id=decoy>Decoy ×2</button>
+<button id=view>Camera</button><button id=controls>Controls</button><button id=pause>Pause</button>
+</div>
+<div id=right class=stick><b>DEPTH + TURN</b><span>RISE</span><span>DIVE</span><i></i></div></div></div>
+<dialog id=guide aria-labelledby=gt><h2 id=gt>Pilot controls</h2>
+<p>Tap <b>Face target</b> (T) to align with the next signal, then push forward. Release to brake within 5 m and tap the gold action button (E).</p>
+<div class=instructions><div><strong>Left stick · Thrust</strong>↑ ↓ Forward / reverse<br>◀ ▶ Slide sideways<br>WASD or arrows · X brake</div><div><strong>Right stick · Depth</strong>↑ ↓ Rise / dive • Space / Ctrl<br>↶ ↷ Turn • Q / Z<br>Steering cancels alignment.</div></div>
+<p><b>R</b> pings sonar and attracts the hunter. Switch lights off (F), drop a decoy (G) and boost (Shift) to escape. Boost consumes more oxygen.</p>
+<p>Collect all three signals, then dock. Earn stars for returning, keeping 75 hull and beating 68 seconds. Upgrade at the dock.</p>
+<footer><span>C camera · H help · Esc pause</span><button id=closeHelp>Back</button></footer></dialog>
+<div id=loader><small>Echo Basin / 06</small><h1>DEEP SIX</h1><b id=progress>Pressurizing…</b><a href="https://tonywhite11.github.io/">Arcade</a></div>
+<script src="Dive/Build/Dive.loader.js"></script><script>
+const $=id=>document.getElementById(id),cn=$('ocean'),hud=$('overlay'),q=hud.getContext('2d'),touch=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches
+document.body.classList.toggle('desktop',!touch)
+const titles=['First Contact','Listening Post','Rip Current','Fault Line','Life Support','Last Light'],sites=['Research pod','Sunken trawler','Deep vent','Dock 06','Array','Med bay','Fracture']
+const missions=['Recover three lost records. Return with the data.','Stay still for two seconds within 5 m of each signal, then scan.','Fight the crosscurrent. Turn your lights on to repair each relay.','Ping sonar just before sampling each site.','Go dark before each pickup. Tow the crew home without boost.','Silence all three transmitters and dock before the surge in 85 seconds.']
+const story=['The wreck recorded a heartbeat. Isolate it at the array.','Six people are alive. Their emergency grid is down.','The fracture is feeding the distress signal.','The signal draws hunters. Find the crew in darkness.','Six aboard. One dive left to silence the source.','The pulse is gone. All six survivors reach the surface at dawn.']
+let save={open:0,stars:[0,0,0,0,0,0],kit:[0,0,0],cash:0,mute:false,seen:false}
+try{Object.assign(save,JSON.parse(localStorage.echoBasin1||'{}'))}catch{}
+let m=Math.min(5,save.open),game,st=0,loaded=false,data=[],last='',keys={},controls=[0,0,0,0,0],keyAxes=[0,0,0,0,0],sound,volume,until=0,pay=0,grade=0
+function persist(){try{localStorage.echoBasin1=JSON.stringify(save)}catch{}}
+function order(s){game?.SendMessage('Dive','Order',s)}
+function audio(){if(!sound&&window.AudioContext){sound=new AudioContext();volume=sound.createGain();volume.gain.value=0;volume.connect(sound.destination)
+for(let hz of [42,56,83]){let o=sound.createOscillator(),g=sound.createGain();g.gain.value=.028;o.frequency.value=hz;o.connect(g).connect(volume);o.start()}}sound?.resume()}
+function tone(hz,d=.4){if(!volume)return;let o=sound.createOscillator(),g=sound.createGain();o.frequency.value=hz;g.gain.value=.12;g.gain.exponentialRampToValueAtTime(.0001,sound.currentTime+d);o.connect(g).connect(volume);o.start();o.stop(sound.currentTime+d)}
+function say(s){$('notice').textContent=s;until=performance.now()+1900}
+function show(s){st=s;$('panel').hidden=s===1;$('fly').hidden=s!==1
+ if(volume)volume.gain.setTargetAtTime(s===1&&!save.mute?.85:0,sound.currentTime,.07)
+ if(s===1)return
+ release();q.clearRect(0,0,hud.width,hud.height)
+ $('badge').textContent='Echo Basin  /  '+save.stars.reduce((a,b)=>a+b,0)+' of 18 ★  /  '+save.cash+' credits'
+ $('title').textContent=!s?'DEEP SIX':s===2?'PAUSED':s===3?m===5?'CREW SAVED':'DOCKED':'DIVE LOST'
+ $('name').textContent='0'+(m+1)+'  '+titles[m]+'  '+'★'.repeat(save.stars[m])+'☆'.repeat(3-save.stars[m])
+ $('prev').disabled=m===0||s===2;$('next').disabled=m>=Math.min(5,save.open)||s===2
+ $('desc').textContent=s===3?story[m]:s>=4?['Oxygen depleted.','Hull breached.','The surge cut off the dock.'][s-4]:missions[m]
+ $('help').textContent=s===3?'+'+pay+' credits   /   '+grade+' stars   /   '+Math.ceil(data[4])+'s':s===2?'Return to Dock 06 after the third stop.':'Face target, thrust forward and release to brake. Upgrade between dives.'
+ $('go').textContent=s===2?'Resume':s===3&&m<5?'Next dive':!s?'Dive':'Retry'
+ $('audio').textContent=save.mute?'Muted':'Sound on';$('abort').hidden=s!==2;$('shop').hidden=s===2;$('shop').replaceChildren()
+ ;['Oxygen','Hull','Motors'].forEach((name,i)=>{let lv=save.kit[i],price=120*(lv+1),a=document.createElement('button')
+ a.textContent=name+' '+lv+(lv===4?' MAX':' · '+price+' cr');a.disabled=lv===4||price>save.cash
+ a.onclick=()=>{save.cash-=price;save.kit[i]++;persist();show(s)};$('shop').append(a)})}
+function start(){audio();release();say('Push forward to approach the gold signal');order('go'+m+save.kit.join(''));show(1)}
+let after=null
+function help(launch=false){let mid=st===1;if(mid){release();order('pause');if(volume)volume.gain.value=0}
+ after=launch?start:mid?()=>{order('resume');show(1)}:null
+ $('closeHelp').textContent=launch?'Start dive':mid?'Resume':'Back';$('guide').showModal();$('guide').scrollTop=0}
+function dismiss(ok=true){$('guide').close();save.seen=true;persist();let cb=after;after=null;if(ok&&cb)cb()}
+$('guide').oncancel=e=>{e.preventDefault();dismiss(st===1)};$('closeHelp').onclick=()=>dismiss()
+$('controls').onclick=$('manual').onclick=()=>help()
+$('go').onclick=()=>{if(st===2){order('resume');return show(1)}if(st===3&&m<5)m++;if(!save.seen)return help(true);start()}
+$('prev').onclick=()=>{m--;show(0)};$('next').onclick=()=>{m++;show(0)}
+$('audio').onclick=()=>{save.mute=!save.mute;persist();show(st)}
+$('abort').onclick=()=>{order('menu');show(0)};
+$('pause').onclick=()=>{if(st===1){order('pause');show(2)}}
+function flush(){let s=controls.map((v,i)=>v||keyAxes[i]).join(',');if(game&&last!==s){last=s;game.SendMessage('Dive','Control',s)}}
+function release(){controls.fill(0);keys={};keyAxes.fill(0);flush();document.querySelectorAll('.stick i').forEach(el=>el.style.transform='')}
+for(let id of ['face','view','boost','light','ping','take','decoy'])$(id).onclick=()=>{
+ if(id==='take'&&!ready(data)){say(reason(data));tone(130);return}
+ if(id==='boost'&&m===4&&data[2]===3){say('Crew in tow • boost locked');return}
+ if(id==='ping'&&data[16]>0)return
+ if(id==='decoy'&&(!data[17]||data[18]))return
+ order(id);tone(id==='ping'?950:id==='decoy'?192:id==='take'?630:365,id==='ping'?1.6:.27)}
+for(let [id,i] of [['left',0],['right',2]]){
+ let a=$(id),owner=null
+ function move(e){if(owner!==e.pointerId||st!==1)return
+ if(i===4){controls[4]=id==='down'?100:-100;a.classList.add('held')}
+ else{let b=a.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=.5-(e.clientY-b.top)/b.height,h=Math.max(.32,Math.hypot(x,y));x/=h;y/=h
+ let axis=q=>Math.abs(q)<.13?0:Math.round(100*q)
+ controls[i]=axis(i?y:x);controls[i+1]=axis(i?x:y);a.lastElementChild.style.transform='translate('+x*95+'%,'+(-y*95)+'%)'}
+ flush()}
+ a.onpointerdown=e=>{owner=e.pointerId;if(e.isTrusted)a.setPointerCapture(owner);move(e)};a.onpointermove=move
+ a.onlostpointercapture=a.onpointercancel=a.onpointerup=e=>{if(owner!==e.pointerId)return;owner=null;controls[i]=0;if(i!==4){controls[i+1]=0;a.lastElementChild.style.transform=''}a.classList.remove('held');flush()}}
+
+function keyboard(e){
+ let down=e.type==='keydown',code=e.code
+ if($('guide').open){if(down&&!e.repeat&&['Escape','KeyH'].includes(code)){e.preventDefault();dismiss(st===1)}return}
+ if(down&&!e.repeat&&code==='Escape'){if(st===1)$('pause').click();else if(st===2)$('go').click();return}
+ if(down&&!e.repeat&&code==='KeyH'){help();return}
+ if(st!==1){if(down&&!e.repeat&&['Digit1','Digit2','Digit3'].includes(code)&&st!==2)$('shop').children[+code.at(-1)-1].click();return}
+ e.preventDefault();keys[code]=down
+ let act={KeyT:'face',KeyE:'take',KeyC:'view',KeyF:'light',KeyG:'decoy',KeyR:'ping',ShiftLeft:'boost',ShiftRight:'boost'}[code]
+ if(act&&down&&!e.repeat)$(act).click()
+ const k=(...ks)=>ks.some(i=>keys[i])?100:0
+ keyAxes=[k('KeyD','ArrowRight')-k('KeyA','ArrowLeft'),k('KeyW','ArrowUp')-k('KeyS','ArrowDown'),k('Space')-k('ControlLeft','ControlRight'),k('KeyZ')-k('KeyQ'),k('KeyX')];flush()}
+addEventListener('keydown',keyboard,true);addEventListener('keyup',keyboard,true)
+onblur=()=>{if(st===1){if($('guide').open)dismiss(false);$('pause').click()}}
+function reason(a){if(a[9]>5.5)return 'Approach within 5 m'
+ if(a[2]===3)return ''
+ if(m===1&&a[19]<2)return 'Hold still • '+Math.floor(a[19]*50)+'%'
+ if(m===2&&!a[13])return 'Switch lights on'
+ if(m===3&&!a[15])return 'Ping sonar now'
+ if(m===4&&a[13])return 'Switch lights off'
+ return ''}
+function ready(a){return reason(a)===''}
+const gold='#ffc255',mint='#6cffe1',red='#ff7357',ice='#def3ff',ink='#021825e0'
+function text(s,x,y,size,c=ice,align='left'){q.fillStyle=c;q.font='800 '+size+'px system-ui';q.textAlign=align;q.fillText(s,x,y)}
+function box(x,y,w,h,c){q.fillStyle=c;q.fillRect(x,y,w,h)}
+function ring(x,y,r,c){q.strokeStyle=c;q.lineWidth=2;q.beginPath();q.arc(x,y,r,0,7);q.stroke()}
+function draw(a){
+ let w=innerWidth,h=innerHeight,k=Math.min(1.5,devicePixelRatio)
+ if(hud.width!==Math.round(w*k)||hud.height!==Math.round(h*k)){hud.width=Math.round(w*k);hud.height=Math.round(h*k)}
+ q.setTransform(k,0,0,k,0,0);q.clearRect(0,0,w,h)
+ let [s,mm,i,site,t,o,hp,depth,v,d,x,y,z,light,boost,ping,cd,charges,noise,scan,ex,ez,gap,hurt,tx,ty,aligned,view]=a
+ if(hurt>2.5)box(0,0,w,h,'#ff2d0033')
+ for(let j=0;j<112;j++)box((j*67+t*8)%w,h-(j*33+t*(j%5+6))%h,1.6,1.6,'#b9fffc55')
+ let tiny=w<580,fs=w<780?12:15,mid=w/2
+ if(view){for(let l of [-1,1]){q.beginPath();q.moveTo(mid+l*w*.3,0);q.lineTo(mid+l*w*.47,h);q.strokeStyle=ink;q.lineWidth=18;q.stroke()}box(mid-13,h/2,26,2,mint);box(mid,h/2-10,2,22,mint)}
+ if(tx>0&&tx<1&&ty>0&&ty<1){ring(w*tx,h*ty,18,ink);ring(w*tx,h*ty,16,gold)}
+ box(0,0,w,tiny?85:57,ink)
+ text('O₂  '+Math.ceil(o)+'    HULL  '+Math.ceil(hp),13,22,fs,hp<35||o<25?red:mint)
+ text(Math.round(depth)+'m deep   •   '+v.toFixed(1)+' m/s',13,43,fs,depth>69?red:ice)
+ text(m===5?'SURGE  '+Math.ceil(85-t)+'s':titles[m].toUpperCase(),w-14,22,fs,m===5?red:ice,'right')
+ text('SIGNALS  '+i+' / 3',w-14,43,fs,gold,'right')
+ text(sites[site].toUpperCase()+'   '+Math.ceil(d)+' m',mid,tiny?65:22,fs,gold,'center')
+ let cue=d<5.5?reason(a)||'Ready • '+$('take').textContent:z<0?'Behind • Face target':aligned?'Aligned • thrust forward':(x>1?'Right':x< -1?'Left':'Ahead')+'  '+(y>1?'↑':y< -1?'↓':'')+Math.round(Math.abs(y))+' m'
+ text(cue,mid,tiny?80:43,fs,mint,'center')
+ let r=h<435?34:50,cx=r+12,cy=r+(tiny?100:71)
+ ring(cx,cy,r,mint);q.fillStyle=ink;q.fill();q.lineWidth=1;ring(cx,cy,r*.54,'#3d7278');box(cx-2,cy-2,4,4,ice)
+ if(ping)ring(cx,cy,r*(1-ping/6),mint)
+ function blip(u,v,c){let f=(r-5)/Math.max(42,Math.hypot(u,v));box(cx+u*f-3,cy-v*f-3,7,7,c)}
+ blip(x,z,gold);if(ping||gap<20)blip(ex,ez,red)
+ if(gap<23||depth>69||noise){let alert=noise?'DECOY  '+Math.ceil(noise)+'s':gap<23?'HUNTER  '+Math.round(gap)+' m':'PRESSURE'
+ box(w-134,tiny?96:69,125,30,ink);text(alert,w-72,tiny?116:89,12,noise?mint:red,'center')}
+ if(performance.now()>until)$('notice').textContent=''
+ $('take').textContent=i===3?'Dock':['Recover','Scan','Repair','Sample','Rescue','Disable'][m];$('take').classList.toggle('ready',ready(a))
+ $('face').classList.toggle('on',!!aligned)
+ $('light').textContent=light?'Light on':'Light off';$('light').classList.toggle('on',!!light)
+ $('boost').textContent=i===3&&m===4?'Towing':boost?'Boost on':'Boost';$('boost').classList.toggle('on',!!boost)
+ $('ping').textContent=ping?'Ping '+Math.ceil(ping)+'s':'Sonar';$('ping').classList.toggle('on',!!ping);$('decoy').textContent='Decoy ×'+charges
+}
+window.instruments=raw=>{
+ let prev=data,a=raw.split(',').map(v=>+v/100);data=a
+ if(!loaded||st!==1)return
+ if(a[0]===1){
+ if(prev[0]===1&&prev[2]<a[2])say(a[2]===3?'Return to Dock 06':'Signal secured • course set')
+ if(prev[0]===1&&a[23]>2.5&&prev[23]<2.5)tone(76,.8)
+ draw(a)}
+ if(a[0]>=3){if(a[0]===3){
+ grade=1+(a[6]>=75)+(a[4]<68);pay=180+m*65+grade*55+Math.floor(a[5]);save.cash+=pay;save.open=Math.max(m+1,save.open);save.stars[m]=Math.max(grade,save.stars[m]);persist()}
+ show(a[0])}}
+const path='Dive/Build/Dive.'
+createUnityInstance(cn,{dataUrl:path+'data',frameworkUrl:path+'framework.js',codeUrl:path+'wasm',companyName:'River North',productName:'DEEP SIX',productVersion:'1',devicePixelRatio:Math.min(1.5,devicePixelRatio)},v=>$('progress').textContent='Descending  '+Math.floor(v*100)+'%').then(g=>{game=g;loaded=true;$('loader').hidden=true;show(0)}).catch(e=>$('progress').textContent='Cannot launch: '+e)
+</script></html>
