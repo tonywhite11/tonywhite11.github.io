@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>HIGHLINE • Alpine rescue</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;overflow:hidden;background:#0a2538;color:white;font:650 clamp(12px,1.25vw,17px) system-ui,sans-serif}#flight,#overlay,#panel,#loader{position:fixed;inset:0;width:100%;height:100%;display:block}#overlay{pointer-events:none}button,a{cursor:pointer;font:inherit;color:inherit;background:#0b283de8;border:1px solid #d0f2ff77;border-radius:10px;padding:.7em 1em;min-height:42px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}button:active,.held,button:hover{background:#156484}button:disabled{opacity:.38}#panel,#loader{background:linear-gradient(90deg,#051c2cf7,#062235da 38%,transparent 89%);display:flex;flex-direction:column;justify-content:center;align-items:start;gap:2vh;padding:3vh max(5vw,env(safe-area-inset-left))}#loader{background:linear-gradient(90deg,#07172eec,#06223542),url(cover.webp) center/cover;z-index:8}
+h1{margin:0;font:italic 950 clamp(40px,min(9vw,13vh),144px)/.96 system-ui;letter-spacing:-.065em;text-shadow:0 6px 20px #04172780}small{color:#83f6ed;letter-spacing:.19em;text-transform:uppercase;font-weight:900}.row{display:flex;gap:8px;align-items:center}#desc,#help{max-width:min(61vw,590px);line-height:1.5}#help{font-size:.87em;color:#cae6ee}#desc{color:#ffda91}#go{background:#ffba47;color:#10263a;border-color:#ffe1a1;font-weight:900;min-width:117px}#name{min-width:min(21vw,235px);text-align:center;font-size:1.14em}#actions{position:fixed;right:3%;top:3%;display:flex;gap:6px}#sticks{position:fixed;inset:auto 4vw max(5vh,env(safe-area-inset-bottom));display:flex;justify-content:space-between;pointer-events:none}#sticks>*{pointer-events:auto}.stick{width:clamp(106px,32vh,168px);aspect-ratio:1;border-radius:100%;background:radial-gradient(circle,#13344cbb,#16344855);border:2px solid #e4fbff99;display:grid;place-items:center;position:relative}.stick i{background:#f7fcffdb;width:34%;height:34%;border-radius:50%;box-shadow:0 3px 9px #071c2d88;pointer-events:none}.stick span{position:absolute;font-size:11px;text-shadow:0 1px 4px #000;top:6%}.stick span+span{bottom:6%;top:auto}#reel{align-self:flex-end;display:flex;gap:6px}#reel button{min-height:49px}.desktop #sticks{display:none}#turn{display:none}#audio{min-width:58px}
+@media(max-height:510px){#panel{gap:1.8vh}#help,#desc{line-height:1.3;max-width:66vw}button,a{padding:.55em .85em}#actions{top:2%;right:2%}}
+@media(orientation:portrait){#panel{background:#081f36c9}#help,#desc{max-width:90vw}#turn{display:block;color:#ffce78}#actions{top:15%;right:4%}#reel{position:absolute;bottom:115%;left:50%;transform:translateX(-50%)}.stick{width:35vw}}
+[hidden]{display:none!important}
+</style>
+<canvas id=flight tabindex=0></canvas><canvas id=overlay></canvas>
+<div id=panel hidden><small id=badge></small><h1 id=title>HIGHLINE</h1><div class=row><button id=prev aria-label="Previous mission">◀</button><span id=name></span><button id=next aria-label="Next mission">▶</button></div>
+<div id=desc></div><div id=help></div><div id=turn>Rotate your phone for a wider view.</div>
+<div class=row><button id=go>Launch</button><button id=practice>Practice</button><button id=audio>Sound</button><a href="https://tonywhite11.github.io/">Arcade</a></div></div>
+<div id=fly hidden><div id=actions><button id=face>Face target</button><button id=view>View</button><button id=pause>Pause</button></div>
+<div id=sticks><div id=left class=stick><span>FORWARD</span><span>BACK</span><i></i></div><div id=reel><button id=down>F ↓ Line</button><button id=up>R ↑ Line</button></div><div class=stick id=right><span>CLIMB</span><span>DESCEND</span><i></i></div></div></div>
+<div id=loader><small>North range • Flight operations</small><h1>HIGHLINE</h1><b id=progress>Preparing helicopter…</b><a href="https://tonywhite11.github.io/">Back to arcade</a></div>
+<script src="Flight/Build/Flight.loader.js"></script><script>
+const $=id=>document.getElementById(id),cn=$('flight'),hud=$('overlay'),ctx=hud.getContext('2d'),touch=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches
+document.body.classList.toggle('desktop',!touch)
+const names=['Meadow','Ravine','Ridge','Cable Car','Whiteout','Last Lift'],brief=['Land on the lodge pad. Hold still for two seconds, then fly the hiker to base.','Hover over the ravine. Lower the basket to 1.5 m above the climber.','Cross the windy ridge. Brake before descending onto the high pad.','Winch the skier from the roof. Stay clear of the cable on the east side.','Follow the amber beacons through snow. Land at the refuge.','Winch three teams in any order. The nearest pickup is highlighted. Return before dark.']
+let st=0,m=0,game,free=false,save={unlock:0,best:[],mute:false},sound,volume,keys={},controls=[0,0,0,0,0],last='',data=[],loaded=false
+try{Object.assign(save,JSON.parse(localStorage.hlAlpine1||'{}'))}catch{}
+function persist(){try{localStorage.hlAlpine1=JSON.stringify(save)}catch{}}
+m=Math.min(5,save.unlock)
+function order(s){game?.SendMessage('Air','Order',s)}
+let grounded=true
+function flush(){let s=(grounded?[0,0,...controls.slice(2)]:controls).join(',');if(game&&s!==last){last=s;game.SendMessage('Air','Control',s)}}
+function release(){keys={};controls.fill(0);flush();document.querySelectorAll('.stick i').forEach(a=>a.style.transform='');document.querySelectorAll('.held').forEach(a=>a.classList.remove('held'))}
+function audio(){if(!sound&&window.AudioContext){sound=new AudioContext();volume=sound.createGain();volume.gain.value=0;volume.connect(sound.destination)
+for(let hz of [47,91,139,216]){let o=sound.createOscillator(),g=sound.createGain(),l=sound.createOscillator(),a=sound.createGain();l.frequency.value=19;a.gain.value=.022;g.gain.value=.026;l.connect(a).connect(g.gain);o.frequency.value=hz;o.connect(g).connect(volume);l.start();o.start()}}sound?.resume()}
+function show(s){
+ st=s;$('panel').hidden=s===1;$('fly').hidden=s!==1
+ if(volume)volume.gain.setTargetAtTime(s===1&&!save.mute?.8:0,sound.currentTime,.1)
+ if(s===1)return
+ release();ctx.clearRect(0,0,hud.width,hud.height)
+ $('badge').textContent='North range  /  '+(free&&s?'Training':save.best.filter(Boolean).length+' of 6 rescues')
+ $('title').textContent=['HIGHLINE','','PAUSED',free?'LANDED':m===5?'ALL HOME':'RESCUED'][s]||'FLIGHT LOST'
+ $('name').textContent='0'+(m+1)+'   '+names[m]+(save.best[m]?'  ·  '+save.best[m]+'s':'')
+ $('prev').disabled=!!s||!m;$('next').disabled=!!s||m>=Math.min(5,save.unlock)
+ $('desc').textContent=([,,, 'Safe delivery in '+Math.ceil(data[5]||0)+' seconds.','Fuel exhausted.','Hard landing. Brake before touchdown.','Outside the rescue area.','Tree or building strike. Climb above the rooftops.','Cable car collision. Approach from above.','Basket grounded. Raise the line.'][s]||brief[m])
+ $('help').textContent=(touch?'Left thumb steers. Right thumb adjusts height and turns. Release both to hover.':'WASD steer · Space / Ctrl lift and descend · Q / E turn · T face target · C view · F / R lower and raise · Esc pause.')+' Climb first, then steer above the trees, brake early and return to the green base with the line raised.'
+ $('go').textContent=s===2?'Resume':s===3&&!free&&m<5?'Next flight':s?'Retry':'Launch'
+ $('practice').textContent=s?'Missions':'Practice';$('audio').textContent=save.mute?'Muted':'Sound on'}
+function start(f){audio();free=f;grounded=true;release();order('go'+(m+(f?6:0)));show(1)}
+$('go').onclick=()=>{if(st===2){order('resume');show(1);return}if(st===3&&!free&&m<5)m++;start(st?free:false)}
+$('practice').onclick=()=>{if(!st)return start(true);order('menu');free=false;show(0)}
+$('audio').onclick=()=>{save.mute=!save.mute;persist();show(st)}
+$('prev').onclick=()=>{m--;show(0)};$('next').onclick=()=>{m++;show(0)}
+$('pause').onclick=()=>{if(st===1){order('pause');show(2)}}
+$('face').onclick=()=>order('face');$('view').onclick=()=>order('view')
+for(let [id,i] of [['left',0],['right',2],['down',4],['up',4]]){
+ let a=$(id),owner=null
+ function move(e){if(owner!==e.pointerId||st!==1)return
+ if(i===4){controls[4]=id==='down'?100:-100;a.classList.add('held')}
+ else{let b=a.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=.5-(e.clientY-b.top)/b.height,h=Math.max(.32,Math.hypot(x,y));x/=h;y/=h
+ let axis=q=>Math.abs(q)<.13?0:Math.round(100*q)
+ controls[i]=axis(i?y:x);controls[i+1]=axis(i?x:y);a.lastElementChild.style.transform='translate('+x*95+'%,'+(-y*95)+'%)'}
+ flush()}
+ a.onpointerdown=e=>{owner=e.pointerId;if(e.isTrusted)a.setPointerCapture(owner);move(e)};a.onpointermove=move
+ a.onlostpointercapture=a.onpointercancel=a.onpointerup=e=>{if(owner!==e.pointerId)return;owner=null;controls[i]=0;if(i!==4){controls[i+1]=0;a.lastElementChild.style.transform=''}a.classList.remove('held');flush()}}
+function keyboard(e){if(e.code==='Escape'&&e.type==='keydown'&&!e.repeat){if(st===1)$('pause').click();else if(st===2)$('go').click();return}
+ if(st!==1)return
+ e.preventDefault();keys[e.code]=e.type==='keydown'
+ if(!e.repeat&&keys[e.code]){if(e.code==='KeyC')order('view');if(e.code==='KeyT')order('face')}
+ const k=(...codes)=>codes.some(v=>keys[v])?100:0
+ controls=[k('KeyD','ArrowRight')-k('KeyA','ArrowLeft'),k('KeyW','ArrowUp')-k('KeyS','ArrowDown'),k('Space')-k('ControlLeft','ShiftLeft'),k('KeyE')-k('KeyQ'),k('KeyF')-k('KeyR')];flush()}
+addEventListener('keydown',keyboard,true);addEventListener('keyup',keyboard,true)
+onblur=()=>{if(st===1)$('pause').click()}
+function draw(a){
+ let w=innerWidth,h=innerHeight,k=Math.min(2,devicePixelRatio);if(hud.width!==Math.round(w*k)||hud.height!==Math.round(h*k)){hud.width=Math.round(w*k);hud.height=Math.round(h*k)}
+ let q=ctx;q.setTransform(k,0,0,k,0,0);q.clearRect(0,0,w,h)
+ let [,mission,g,n,f,t,alt,vx,vy,vz,x,y,z,r,hold,wind,b,view,rtb,mask]=a,orange='#ffbd4a',mint='#6bffda',ice='#f7ffff',ink='#062234dc'
+ function box(x,y,w,h,c){q.fillStyle=c;q.fillRect(x,y,w,h)}
+ function text(s,x,y,size,c=ice,align='left'){q.font='800 '+size+'px system-ui';q.fillStyle=c;q.textAlign=align;q.fillText(s,x,y)}
+ function circle(x,y,r,c){q.beginPath();q.arc(x,y,r,0,7);q.strokeStyle=c;q.lineWidth=2;q.stroke()}
+ let winch=g&&[1,3,5].includes(mission),d=Math.hypot(x,z),small=w<650,fs=w<750?12:14
+ if(mission===4){for(let i=0;i<145;i++)box((i*19.72+t*58)%w,(i*43+t*128)%h,2,2,'#fff9')
+ for(let i=34;i<48;i+=2)circle(a[i]*w,a[i+1]*h,5,orange)}
+ let tx=a[20]*w,ty=a[21]*h
+ if(tx>0&&tx<w&&ty>0&&ty<h){circle(tx,ty,17,ink);circle(tx,ty,15,g?orange:mint)}
+ if(view===2){circle(w/2,h/2,22,ice);box(w/2-2,h/2-2,4,4,mint)}
+ if(view===1){for(let j of [-1,1]){q.beginPath();q.moveTo(w*.5+j*w*.24,0);q.lineTo(w*.5+j*w*.44,h);q.lineWidth=12;q.strokeStyle=ink;q.stroke()}box(w/2-35,h/2,70,2,mint)}
+ let width=Math.min(w-14,small?w:Math.min(445,w-268));box(7,7,width,56,ink)
+ text((g?winch?'WINCH':'LAND':'BASE')+'  '+Math.round(d)+'m   '+(z<0?'BEHIND':x>4?'RIGHT':x< -4?'LEFT':'AHEAD')+'   /   '+(free?'PRACTICE':Math.ceil(f)+'s fuel')+'   /   '+n+' aboard',17,27,fs,g?orange:mint)
+ text('Height '+alt.toFixed(1)+'m   Lift '+vy.toFixed(1)+'   Speed '+Math.round(Math.hypot(vx,vz))+'   Wind '+wind.toFixed(1),17,50,fs)
+ let rad=h<490?37:52,cx=rad+15,cy=rad+76;circle(cx,cy,rad,ice);q.fillStyle=ink;q.fill()
+ box(cx-5,cy,10,1,ice);box(cx,cy-5,1,10,ice)
+ for(let i=0;i<6;i++){if(i&&!(mask&(1<<i)))continue;let u=a[22+2*i],v=a[23+i*2],scale=(rad-5)/Math.max(44,Math.hypot(u,v));box(cx+u*scale-4,cy-v*scale-4,8,8,i?orange:mint)}
+ let hint=grounded?(touch?'Push the right stick up to lift off':'Hold SPACE to lift off'):hold>0?'HOLD STEADY  •  '+Math.round(hold*50)+'%':r>.3&&(!winch||d>12)?'Raise the basket before flying away':d<10?winch?'Basket '+b.toFixed(1)+'m above target • Aim for 1.5m':'Brake and land gently':alt<15?'Climb above trees before flying':z<0?'Face target to turn around':'Brake about 40m before arrival'
+ let by=small?h*.47:81;box(w/2-139,by-15,278,43,ink);text(hint,w/2,by+1,12,orange,'center');text((winch||r>0?'Line '+r.toFixed(1)+'m  •  ':'')+'Target Δ '+Math.round(y)+'m   /   Home ~'+Math.round(rtb)+'s',w/2,by+19,12,ice,'center')
+ $('reel').hidden=!winch&&r<.1
+}
+window.instruments=raw=>{
+ let a=raw.split(',').map(v=>+v/100);data=a
+ if(!loaded)return
+ if(st===1&&a[0]>=3){if(a[0]===3&&!free){save.best[m]=Math.min(save.best[m]||Infinity,Math.ceil(a[5]));save.unlock=Math.max(save.unlock,m+1);persist()}show(a[0]);return}
+ if(st===1&&a[0]===1){if(grounded&&a[6]>2){grounded=false;flush()}draw(a)}}
+const path='Flight/Build/Flight.'
+createUnityInstance(cn,{dataUrl:path+'data',frameworkUrl:path+'framework.js',codeUrl:path+'wasm',companyName:'River North',productName:'HIGHLINE',productVersion:'1.0',devicePixelRatio:Math.min(1.5,devicePixelRatio),showBanner:(msg,type)=>{if(type==='error')$('progress').textContent=msg}},v=>$('progress').textContent='Loading valley  '+Math.round(v*100)+'%').then(g=>{game=g;loaded=true;$('loader').hidden=true;show(0)}).catch(e=>$('progress').textContent='Cannot launch: '+e)
+</script></html>
