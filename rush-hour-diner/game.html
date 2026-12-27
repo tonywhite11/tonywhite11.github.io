@@ -15,7 +15,7 @@ article{background:linear-gradient(#135254,#082732);box-shadow:0 7px #ba3a31,0 2
 <script>
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),g=canvas.getContext('2d');g.scale(2,2);
 const food=[['🍔','Burger',9,9],['🍟','Fries',5,5],['🥤','Soda',2,3],['🍕','Pizza',12,12],['🥗','Salad',4,5],['🍨','Sundae',3,5]];
-const shifts=[['First light',65,4,3,11,30],['Lunch crowd',72,6,4,9,28],['After school',80,8,5,8,26],['Dinner rush',85,10,6,7,24],['Last train',96,12,6,6,23]];
+const shifts=[['First light',65,4,3,11,30],['Lunch crowd',80,6,4,9,28],['After school',94,8,5,8,26],['Dinner rush',106,10,6,7,24],['Last train',118,12,6,6,23]];
 let save={level:0,cash:0,up:[0,0,0],best:[]},stored=true;
 try{Object.assign(save,JSON.parse(localStorage.rushHourDiner||'{}'))}catch{}
 function persist(){try{localStorage.rushHourDiner=JSON.stringify(save)}catch{stored=false}}
@@ -74,14 +74,16 @@ function action(k){
 function tick(dt){
  t=Math.min(s[1],t+dt);
  for(const b of [...bills])if(b.due<=t){lost++;profit-=5;combo=0;jobs=jobs.filter(k=>k!==-b.id);bills.splice(bills.indexOf(b),1);if(focus===b.id)focus=0;tell('Walkout! −$5')}
- if(t>=next&&bills.length<3&&s[1]-t>7)addOrder();
+ if(bills.length&&t>=next&&bills.length<3&&s[1]-t>7)addOrder();
  for(const a of stations)if(a.ready&&t>a.ready+hold()){a.ready=0;profit-=2;burns++;jobs=jobs.filter(k=>k!==a.i);flash(a.x,a.y,'−$2');tell(a.name+' spoiled!')}
  if(jobs.length){
  const k=jobs[0],x=k<0?220:k%2?287:153,y=k<0?45:stations[k].y,dx=x-chef.x,dy=y-chef.y,d=Math.hypot(dx,dy),step=dt*(265+save.up[0]*52);
  if(d<=step){chef.x=x;chef.y=y;jobs.shift();action(k)}else{chef.x+=dx*step/d;chef.y+=dy*step/d}
  }
  fx=fx.filter(f=>f.end>t);
- if(t>=s[1]||!bills.length&&Math.max(next,t)>=s[1]-7)finish()
+ // Refill an empty counter in the same frame as a serve or walkout.
+ if(!bills.length&&s[1]-t>7)addOrder();
+ if(t>=s[1]||!bills.length)finish()
 }
 const hold=()=>13+save.up[1]*3;
 function finish(){
