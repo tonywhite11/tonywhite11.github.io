@@ -71,10 +71,20 @@ function upgrade(i){
  if(i===2)mods.duration+=.13;
  if(i===3)mods.magnet+=42;
 }
+const perkNames=['Turbo · faster recharge','Salvage · double coin value','Afterburner · longer boost','Magnet · pull coins closer'];
+function pendingPerk(){
+ const port=saveData.pendingPort;
+ function take(i){
+  if(saveData.pendingPort!==port)return;
+  saveData.kit.push(i);delete saveData.pendingPort;persist();start('chase',nextPort())
+ }
+ const a=(port-1)%4,b=(port+1)%4;
+ menu('reward',ports[port-1]+' • cleared','PICK A <em>PERK</em>',orders[port],'Your previous reward is still waiting.',perkNames[a],()=>take(a),perkNames[b],()=>take(b))
+}
 function home(){
  campaign=true;
  kind='chase';dailyDate();ship=saveData.ship;reset();
- menu('intro',(saveData.cleared||0)+'/10 PORTS  •  '+(saveData.stars||[]).reduce((s,v)=>s+v,0)+'/30 ★  •  '+saveData.cash+' CR','BAIT <em>&</em> SWITCH',chart()+'<b>'+orders[nextPort()-1]+'</b><br>Drag anywhere or hold the mouse to steer. Release to coast. Boost to ram enemies.',stored?'Arrows or WASD + Space. Sink the flagship to win.':'Storage unavailable. Progress lasts this session.',(saveData.cleared===10&&nextPort()===1?'Replay from ':'Sail to ')+ports[nextPort()-1],()=>start('chase',nextPort()));
+ menu('intro',(saveData.cleared||0)+'/10 PORTS  •  '+(saveData.stars||[]).reduce((s,v)=>s+v,0)+'/30 ★  •  '+saveData.cash+' CR','BAIT <em>&</em> SWITCH',chart()+'<b>'+orders[nextPort()-1]+'</b><br>Drag anywhere or hold the mouse to steer. Release to coast. Boost to ram enemies.',stored?'Arrows or WASD + Space. Sink the flagship to win.':'Storage unavailable. Progress lasts this session.',(saveData.pendingPort?'Pick perk for ':saveData.cleared===10&&nextPort()===1?'Replay from ':'Sail to ')+ports[nextPort()-1],()=>saveData.pendingPort?pendingPerk():start('chase',nextPort()));
  link('Endless',()=>start('chase',0));
  link('Daily '+(saveData.won?'✓':''),dailyMenu);link('Boatyard',yard);link('Boss drill',drill)
 }
@@ -209,7 +219,7 @@ function win(){
  if(campaign){
  const stars=rating();
  saveData.stars??=[];saveData.stars[stage-1]=Math.max(stars,saveData.stars[stage-1]||0);
- saveData.kit=saveData.kitPort===stage?saveData.kit:[];saveData.kitPort=stage+1;
+ saveData.kit=saveData.kitPort===stage?saveData.kit:[];saveData.kitPort=stage+1;if(stage<10)saveData.pendingPort=stage;else delete saveData.pendingPort;
  const first=stage>(saveData.cleared||0);
  saveData.cleared=Math.max(stage,saveData.cleared||0);saveData.next=stage===10?1:stage+1;persist();
  if(stage===10){
@@ -219,7 +229,7 @@ function win(){
  }
  credit(15);
  recordScore();tone(400,1500,.45);
- const kit=['Turbo · faster recharge','Salvage · double coin value','Afterburner · longer boost','Magnet · pull coins closer'].map((label,i)=>[label,()=>{upgrade(i);if(campaign){saveData.kit.push(i);persist()}}]);
+ const kit=perkNames.map((label,i)=>[label,()=>{upgrade(i);if(campaign){saveData.kit.push(i);delete saveData.pendingPort;persist()}}]);
  const a=kit[(stage-1)%4],b=!campaign&&p.hp<3?['Repair · restore one heart',()=>p.hp++]:kit[(stage+1)%4];
  function take(k){if(mode!=='reward')return;k[1]();if(campaign)p.hp=Math.min(3,p.hp+1);stage++;recordScore();wave();resume()}
  if(campaign){menu('reward',ports[stage-1].toUpperCase()+'  /  '+stage+' OF 10','PORT <em>CLEAR!</em>', '<b>'+('★'.repeat(rating()))+'</b>  '+t.toFixed(1)+'s · '+(hurt?'Hull damaged':'No damage')+'<br>Next up • '+orders[stage],'One heart repaired if needed. Pick a perk to carry forward.',a[0],()=>take(a),b[0],()=>take(b));return}
