@@ -23,10 +23,10 @@ let lv=0,s,chef,stations,bills,jobs,focus,t,profit,served,lost,combo,serial,next
 function tell(str){notice=str;until=t+2}
 function panel(html){$('shade').hidden=false;$('panel').innerHTML=html}
 function button(name,action,cls=''){return '<button class="'+cls+'" onclick="'+action+'">'+name+'</button>'}
-function showDinerMenu(){mode='menu';panel('<small>★ OPEN 24 HOURS ★</small><h1>Rush Hour<br>Diner</h1><p>Serve <b>'+s[2]+' orders</b> in '+s[1]+' seconds and stay profitable. Start the burger first, then cook the fries and pour a soda while it sizzles.</p><p>Tap a station to cook. Tap again on <b>READY</b> to plate it. Tap a green ticket to serve. Queue up to four errands.</p>'+button('Start shift '+(lv+1)+' · '+s[0],'start('+lv+')','main')+'<div class=row>'+shifts.map((v,i)=>button((i<save.level||i===4&&save.won?'★ ':'')+(i+1),i<=save.level?'chooseShift('+i+')':'locked()')).join('')+'</div>'+button('Equipment · $'+save.cash,'shop()')+' '+button('How to play','help()')+'<div id=note>'+(stored?'Best shift profit $'+(save.best[lv]||0):'Progress lasts this session')+'</div>')}
+function showDinerMenu(){mode='menu';panel('<small>★ OPEN 24 HOURS ★</small><h1>Rush Hour<br>Diner</h1><p>Serve <b>'+s[2]+' orders</b> in '+s[1]+' seconds. Meeting the order target wins the shift, even if you lose money. Start the burger first, then cook the fries and pour a soda while it sizzles.</p><p>Tap a station to cook. Tap again on <b>READY</b> to plate it. Tap a green ticket to serve. Queue up to four errands.</p>'+button('Start shift '+(lv+1)+' · '+s[0],'start('+lv+')','main')+'<div class=row>'+shifts.map((v,i)=>button((i<save.level||i===4&&save.won?'★ ':'')+(i+1),i<=save.level?'chooseShift('+i+')':'locked()')).join('')+'</div>'+button('Equipment · $'+save.cash,'shop()')+' '+button('How to play','help()')+'<div id=note>'+(stored?'Best shift profit $'+(save.best[lv]||0):'Progress lasts this session')+'</div>')}
 function locked(){$('note').textContent='Finish the previous shift to unlock this one.'}
 function chooseShift(i){reset(i);showDinerMenu()}
-function help(){panel('<h2>Kitchen rules</h2><p>Each station cooks one portion at a time. A number on the station shows your place in the queue. You can start food before a customer orders.</p><p>Tap an unfinished ticket to give it first choice of the next dish. Food stays safe once plated. Uncollected food spoils and costs $2. A walkout costs $5 and breaks your streak.</p><p>Serve quickly for tips. The clock stops when you pause. Buy upgrades between shifts with your earnings.</p>'+button('Back','showDinerMenu()','main'))}
+function help(){panel('<h2>Kitchen rules</h2><p>Each station cooks one portion at a time. A number on the station shows your place in the queue. You can start food before a customer orders.</p><p>Tap an unfinished ticket to give it first choice of the next dish. Food stays safe once plated. Uncollected food spoils and costs $2. A walkout costs $5 and breaks your streak.</p><p>One delivered ticket counts as one order. Profit only affects earnings and records. Serve quickly for tips. The clock stops when you pause. Buy upgrades between shifts with your earnings.</p>'+button('Back','showDinerMenu()','main'))}
 function shop(){panel('<small>AVAILABLE $'+save.cash+'</small><h2>Equipment</h2>'+['Running shoes · move faster','Hot plates · longer pickup window','Fast prep · cook faster'].map((name,i)=>'<p>'+name+'<br>'+button(save.up[i]>=3?'Max level':'Level '+save.up[i]+' · Buy $'+cost(i),'buy('+i+')')+'</p>').join('')+'<div id=note></div>'+button('Back','showDinerMenu()','main'))}
 function cost(i){return 35+save.up[i]*35}
 function buy(i){if(save.up[i]>=3)return;if(save.cash<cost(i)){$('note').textContent='Earn more on your next shift';return}save.cash-=cost(i);save.up[i]++;persist();shop()}
@@ -61,7 +61,10 @@ function action(k){
  if(k<0){
  const b=bills.find(b=>b.id===-k);if(!b||!full(b))return;
  const amt=b.ids.reduce((n,i)=>n+food[i][3],0)+Math.min(5,combo)+Math.ceil((b.due-t)/6);
- profit+=amt;served++;combo++;flash(220,75,'+$'+amt);bills.splice(bills.indexOf(b),1);if(focus===b.id)focus=0;tell('Served #'+b.id+' · +$'+amt);return
+ profit+=amt;served++;combo++;flash(220,75,'+$'+amt);bills.splice(bills.indexOf(b),1);if(focus===b.id)focus=0;if(served===s[2]){
+ save.level=Math.max(save.level,Math.min(4,lv+1));if(lv===4)save.won=true;persist()
+ tell('Target met! Shift won. Keep serving for tips.')
+ }else tell('Served #'+b.id+' · +$'+amt);return
  }
  const a=stations[k];
  if(!a.ready){a.ready=t+a.time;return}
@@ -72,11 +75,18 @@ function action(k){
  b.got.push(k);a.ready=0;flash(a.x,a.y,'#'+b.id);if(full(b))tell('Order #'+b.id+' ready! Tap the green ticket')
 }
 function tick(dt){
+ if(mode!=='play')return
+ dt=Math.min(dt,s[1]-t)
  t=Math.min(s[1],t+dt);
+ // Resolve a queued delivery reaching the pass by the deadline before expiring tickets.
+ const pending=jobs[0]<0&&bills.find(b=>b.id===-jobs[0]&&full(b))
+ const travel=Math.hypot(chef.x-220,chef.y-45)/(265+save.up[0]*52)
+ const delivered=pending&&travel<=dt+1e-8&&t-dt+travel<=pending.due+1e-8
+ if(delivered){chef.x=220;chef.y=45;action(jobs.shift())}
  for(const b of [...bills])if(b.due<=t){lost++;profit-=5;combo=0;jobs=jobs.filter(k=>k!==-b.id);bills.splice(bills.indexOf(b),1);if(focus===b.id)focus=0;tell('Walkout! −$5')}
  if(bills.length&&t>=next&&bills.length<3&&s[1]-t>7)addOrder();
  for(const a of stations)if(a.ready&&t>a.ready+hold()){a.ready=0;profit-=2;burns++;jobs=jobs.filter(k=>k!==a.i);flash(a.x,a.y,'−$2');tell(a.name+' spoiled!')}
- if(jobs.length){
+ if(!delivered&&jobs.length){
  const k=jobs[0],x=k<0?220:k%2?287:153,y=k<0?45:stations[k].y,dx=x-chef.x,dy=y-chef.y,d=Math.hypot(dx,dy),step=dt*(265+save.up[0]*52);
  if(d<=step){chef.x=x;chef.y=y;jobs.shift();action(k)}else{chef.x+=dx*step/d;chef.y+=dy*step/d}
  }
@@ -87,8 +97,9 @@ function tick(dt){
 }
 const hold=()=>13+save.up[1]*3;
 function finish(){
- mode='end';const win=served>=s[2]&&profit>0;save.cash+=Math.max(0,profit);save.best[lv]=Math.max(save.best[lv]||0,profit);if(win&&lv===4)save.won=true;if(win)save.level=Math.max(save.level,Math.min(4,lv+1));persist();
- panel('<small>SHIFT '+(lv+1)+' / 5</small><h2>'+(win?lv===4?'Diner legend!':'Shift cleared!':'Closing time')+'</h2><p>'+served+' / '+s[2]+' served · '+lost+' walkouts<br>'+burns+' spoiled · Profit $'+profit+'</p><p>'+(win?lv===4?'You beat all five rushes! Chase a record profit.':'Next shift unlocked.':'Serve '+s[2]+' tickets and finish above $0. Keep the slow stations busy.')+'</p>'+button(win&&lv<4?'Next shift':'Try again','start('+(win&&lv<4?lv+1:lv)+')','main')+button('Equipment · $'+save.cash,'shop()')+button('Menu','chooseShift('+save.level+')'))
+ if(mode!=="play")return;
+ mode='end';const win=served>=s[2];save.cash+=Math.max(0,profit);save.best[lv]=Math.max(save.best[lv]||0,profit);if(win&&lv===4)save.won=true;if(win)save.level=Math.max(save.level,Math.min(4,lv+1));persist();
+ panel('<small>SHIFT '+(lv+1)+' / 5</small><h2>'+(win?lv===4?'Diner legend!':'Shift cleared!':'Closing time')+'</h2><p>'+served+' / '+s[2]+' served · '+lost+' walkouts<br>'+burns+' spoiled · Profit $'+profit+'</p><p>'+(win?lv===4?'You beat all five rushes! Chase a record profit.':'Next shift unlocked.':'Serve '+s[2]+' complete orders. You were '+(s[2]-served)+' short.')+'</p>'+button(win&&lv<4?'Next shift':'Try again','start('+(win&&lv<4?lv+1:lv)+')','main')+button('Equipment · $'+save.cash,'shop()')+button('Menu','chooseShift('+save.level+')'))
 }
 function pause(){if(mode!=='play')return;mode='pause';panel('<h2>On break</h2><p>Your timers are frozen.</p>'+button('Resume','resume()','main')+button('Restart','start('+lv+')')+button('Menu','showDinerMenu()'))}
 function resume(){last=0;mode='play';$('shade').hidden=true}
@@ -98,7 +109,7 @@ canvas.onpointerdown=e=>{let r=canvas.getBoundingClientRect(),x=(e.clientX-r.lef
 function hud(){
  const left=Math.max(0,Math.ceil(s[1]-t));
  $('clock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('money').textContent='$'+profit;
- $('level').textContent=(lv+1)+' · '+s[0];$('orders').textContent=served+'/'+s[2]+' served';$('combo').textContent='🔥 '+combo;
+ $('level').textContent=(lv+1)+' · '+s[0];$('orders').textContent=served+'/'+s[2]+(served>=s[2]?' ✓ Won':' orders');$('combo').textContent='🔥 '+combo;
  let html=bills.map(b=>'<button data-id="'+b.id+'" class="'+(full(b)?'done':b.id===focus?'pick':'')+'"><strong>'+Math.ceil(b.due-t)+'s</strong>'+(full(b)?'SERVE':'#'+b.id)+(b.ids.map(k=>'<span><b class=dish style="background-position:'+(k+6)%4*100/3+'% '+Math.floor((k+6)/4)*100/3+'%"></b> '+(b.got.includes(k)?'<del>'+food[k][1]+'</del> ✓':food[k][1])+'</span>').join(''))+'<i style="width:'+Math.min(100,Math.ceil(100*(b.due-t)/s[5]))+'%"></i></button>').join('');
  if(html!==$('tickets').dataset.last&&!document.querySelector('#tickets :active')){$('tickets').innerHTML=html;$('tickets').dataset.last=html}
  $('queue').textContent='Queue '+jobs.length+'/4';$('msg').textContent=t<until?notice:bills.some(full)?'Tap a green ticket to serve!':stations.some(a=>a.ready&&a.ready<=t)?'Tap READY to plate the dish':t<4?'Start the slowest item first':bills.length===3?'All tables full · focus on the shortest timer':s[1]-next<=7?'Final tickets · beat the clock!':t<next?'Next customer in '+Math.ceil(next-t)+'s':'Keep the orders moving'

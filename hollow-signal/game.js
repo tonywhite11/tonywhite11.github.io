@@ -34,7 +34,7 @@ const trails=[
  {name:'Prism Pass',base:11000,finish:2070,land:[[0,310],[710,970],[1370,1610],[2010,2190]],camp:[60,775,1430],loot:[[510,258],[1085,218],[1700,207]],spikes:[846,1480],posts:[]},
  {name:'Nightfall',base:14000,finish:2180,land:[[0,350],[475,775],[915,1190],[1330,1600],[1740,2050],[2050,2300]],camp:[60,985,1800],loot:[[415,180],[1250,205],[1950,200]],spikes:[620,1070,1480,1920],posts:[240,1010,1820]}
 ];
-let rank=0,trail=null,phase=0,sequence=[],shadow=0,chase=false,notice='',until=0,routeStep=0;
+let chapter=-1,entering=false;let rank=0,trail=null,phase=0,sequence=[],shadow=0,chase=false,notice='',until=0,routeStep=0;
 const bridges=[310,970,1610],colors=['#73ecff','#ffba50'],order=[1,0,2];
 for(const t of trails){
  t.first=lamps.length;
@@ -53,12 +53,14 @@ function trailReset(){
  $('start').textContent='Full course';
 }
 function trailSpawn(){
+ if(trail?.special)resetEncounter();
  phase=0;shadow=lamps[checkpoint]-180;chase=false;
  if(trail===trails[1])phase=(checkpoint-trail.first)%2;
 }
 function tell(msg){notice=msg;until=time+1.2}
 function operate(){
  const x=player.x-trail.base;
+ if(trail.special)return specialUse(x);
  if(trail===trails[1]){phase=1-phase;tell(phase?'Gold II active':'Blue I active');return}
  const i=trail.posts.findIndex(a=>Math.abs(a-x)<64);
  if(i<0){tell('Move closer to a tower.');return}
@@ -71,6 +73,7 @@ function operate(){
 function trailTick(p,dt){
  const x=p.x-trail.base;
  let hint='';
+ if(trail.special)return specialTick(p,x,dt);
  if(trail===trails[0]){
  if(sequence.length<3 && x>613){p.x=trail.base+613;p.vx=0}
  hint=sequence.length===3?'Gate open. Jump the gaps and spikes.':'Use bells in order: 2 - 1 - 3   ('+sequence.length+'/3)';
@@ -78,10 +81,14 @@ function trailTick(p,dt){
  const i=bridges.findIndex(a=>x<a+400);
  hint=i<0?'Reach the signal!':phase===i%2?'Bridge active. Jump both gaps.':'Shift to '+(i%2?'gold II':'blue I')+' before landing on the bridge.';
  }else{
+ if(chapter===5){
+ const target=trail.posts.findIndex((v,i)=>!sequence.includes(i))
+ if(target>=0&&x>trail.posts[target]+45){p.x=trail.base+trail.posts[target]+45;p.vx=0}
+ }
  if(Math.abs(p.vx)>5)chase=true;
  if(chase)shadow+=dt*173;
  if(shadow>=p.x){fail();return true}
- hint=chase?'Darkness '+Math.round((p.x-shadow)/10)+' m behind. Use towers to push it back!':'Run! Use glowing towers to repel the dark.';
+ hint=chapter===5&&sequence.length<3?'Light every tower with Use · '+sequence.length+'/3 · Run from the dark!':chase?'Darkness '+Math.round((p.x-shadow)/10)+' m behind. Use towers to push it back!':'Run! Use glowing towers to repel the dark.';
  }
  $('prompt').textContent=time<until?notice:echo&&!watching&&time<1.3?'Race your blue ghost • '+echo.time.toFixed(2)+'s':hint;
  return false
@@ -156,7 +163,7 @@ function badges(){
  let best;try{best=JSON.parse(localStorage.getItem('hollow-v2-'+t.base))}catch{}
  const stars=best?.stars||0;n+=stars;
  $('t'+i).innerHTML='<small>0'+(i+1)+' &nbsp; '+ '★'.repeat(stars)+'☆'.repeat(3-stars)+'</small><strong>'+t.name+'</strong><span>'+['Ring 2 → 1 → 3 with Use','Switch bridge colors','Outrun the darkness'][i]+'</span>';
- $('t'+i).onclick=()=>choose(t);
+ $('t'+i).onclick=()=>{const i=chapters.findIndex(c=>c.t===t);if(i<=book.open)enter(i);else choose(t)};
  });
  rank=n;$('progress').textContent=n+'/9 stars  '+(n===9?'Dawn Keeper':n>=6?'Pathfinder':n>=3?'Scout':'Wanderer');
 }
@@ -212,9 +219,9 @@ function score(){
 let rush=false,remaining=0;
 $('rush').onclick=()=>{trail=null;practice=false;restart(true)};
 function spawn(){if(trail)trailSpawn();const x=lamps[checkpoint];player={boost:true,x,y:terrain(x),vx:0,vy:0,ground:true,coyote:.1,buffer:0,face:1,safe:.6};cam=Math.max(0,x-width*.32)}
-function hud(){const t=Math.floor(elapsed);if(rush){$('hud').textContent=Math.max(0,Math.ceil(remaining))+'s / '+collected.size+' sparks / '+Math.min(100,Math.floor(player.x/endX*100))+'%';return}$('hud').textContent= (trail?trail.name:practice?'The Sluice':stages.filter(([x])=>x<=player.x).at(-1)[1])+' · '+collected.size+'/'+total()+' sparks · '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
-function restart(timed=false){shield=false;flare=-5;saveX=-10;rush=timed;startEcho();remaining=44;mask.clear();trailReset();watching=false;keys.clear();checkpoint=trail?trail.first:practice?5:0;deaths=0;water=310;ferryStart=0;elapsed=time=0;collected.clear();levers.clear();spawn();state='run';$('overlay').hidden=true;hud()}
-function fail(){deaths++;routeStep=0;spawn()}
+function hud(){const t=Math.floor(elapsed);if(chapter>=0){$('hud').textContent=(chapter+1)+'/7 · '+chapters[chapter].name+' · '+collected.size+'/'+total()+' sparks';return}if(rush){$('hud').textContent=Math.max(0,Math.ceil(remaining))+'s / '+collected.size+' sparks / '+Math.min(100,Math.floor(player.x/endX*100))+'%';return}$('hud').textContent= (trail?trail.name:practice?'The Sluice':stages.filter(([x])=>x<=player.x).at(-1)[1])+' · '+collected.size+'/'+total()+' sparks · '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function restart(timed=false){if(!entering)chapter=-1;shield=false;flare=-5;saveX=-10;rush=timed;startEcho();remaining=44;mask.clear();trailReset();watching=false;keys.clear();checkpoint=trail?trail.first:practice?5:0;deaths=0;water=310;ferryStart=0;elapsed=time=0;collected.clear();levers.clear();spawn();state='run';$('overlay').hidden=true;hud()}
+function fail(){deaths++;routeStep=0;shield=false;spawn()}
 let shield=false,flare=-5,saveX=0;
 function strike(){
  if(!shield){fail();return}
@@ -309,14 +316,14 @@ function tick(dt){
  if((p.x>5645&&p.x<5865&&water<=373&&p.y>water+18)){fail();return}
  if(p.y>465){fail();return}
  if(p.safe<=0&&hazards.some(([x,y,w,d])=>active(d)&&Math.abs(p.x-x)<w/2&&p.y>y-19&&p.y<y+8)){strike();return}
- if(trail&&trailTick(p,dt))return;lamps.forEach((x,i)=>{if(p.ground&&i>checkpoint&&p.x>=x-12){checkpoint=i;saveX=time}});
+ if(trail&&trailTick(p,dt))return;lamps.forEach((x,i)=>{if(p.ground&&i>checkpoint&&p.x>=x-12&&(!trail||!trail.special||p.x>=x)){checkpoint=i;saveX=time}});
  relics.forEach(([x,y],i)=>{if(!collected.has(i)&&Math.hypot(p.x-x,p.y-16-y)<49){
  collected.add(i);if(collected.size%3===0)shield=true;if(rush)remaining+=3;p.pickup=time}});
  trace();if(p.x>=(trail?trail.base+trail.finish:practice?7105:endX)&&p.ground){state='win';$('title').textContent=trail?trail.name+' cleared':practice?'Sluice cleared':'Signal restored';$('info').textContent=score();$('start').textContent=practice||trail?'Full course':'Run again';badges();$('again').hidden=!trail;$('route').hidden=!trail;$('overlay').hidden=false}
  const near=gates.flatMap(g=>g.stations).find(x=>Math.abs(x-p.x)<90&&!levers.has(x));
  const closed=gates.find(g=>!gateOpen(g)&&Math.abs(g.x-p.x)<75);
  const prompt=$('prompt');$('jumpControl').textContent=p.ground?'Jump':p.boost?'Boost':'Jump';
- if(state==='win'){prompt.textContent='Earn stars for finishing, all sparks and zero retries.';hud();return}
+ if(state==='win'){campaignClear();prompt.textContent='Earn stars for finishing, all sparks and zero retries.';hud();return}
  const hint=echo&&!watching&&time<2?'Race your blue ghost • '+echo.time.toFixed(2)+'s':rush&&time<3?'Reach the last beacon. Sparks add 3 seconds.':p.x>5610&&p.x<5645&&!levers.has(drainLever)?'Go left to open the drain.':watching?'Demo in progress / Retry to take control':near===drainLever?'Open the drain · E or Use':near===ferryLever?'Start the ferry · E or Use':near!==undefined?'Pull the lever · E or Use':closed?closed.label+' needs both levers.':p.x>5390&&p.x<5860&&levers.has(drainLever)?(water>373?'Follow the lantern-lit stones.':'Wait for the channel to drain.'):p.x<lamps[practice?5:0]+340?'Hold Jump for a long leap or tap twice.':!p.ground&&p.boost?'Jump again to boost!':'';
  if(!trail&&prompt.textContent!==hint)prompt.textContent=hint;
  cam+=(Math.max(0,p.x-width*.32+Math.max(-40,Math.min(34,p.vx*.14)))-cam)*dt*9;hud()
@@ -328,7 +335,7 @@ function glow(x,y,r,color){const v=g.createRadialGradient(x,y,0,x,y,r);v.addColo
 function draw(){
  const zoom=canvas.width/width;g.setTransform(zoom,0,0,zoom,0,0);
 
- panorama();
+ panorama();if(typeof weather==='function')weather();
  g.save();g.translate(-cam,0);
  if(player.pickup!=null&&time-player.pickup<.8){
  g.fillStyle='#ffdf80';g.font='bold 16px sans-serif';g.fillText(rush?'+3 sec':'+1 spark',player.x-23,player.y-56-(time-player.pickup)*38)
@@ -349,7 +356,7 @@ function draw(){
  }
  lamps.forEach((x,i)=>{if(x>cam-60&&x<cam+width+60)beacon(x,terrain(x),i<=checkpoint)})
  relics.forEach(([x,y],i)=>{if(collected.has(i)||x<cam-30||x>cam+width+30)return;const at=y+Math.sin(time*3+i)*4;glow(x,at,28,'#ffc451ae');stamp(10,x,at,40)})
- if(trail)trailPaint();glow(4500,263,42,'#edaa6670');
+ if(trail)trailPaint();if(trail?.special)paintEncounter();glow(4500,263,42,'#edaa6670');
  echoDraw();preview(player);const {x,y,vx,ground,face}=player;const stride=ground?Math.sin(time*(12+Math.min(8,Math.abs(vx)/24)))*Math.min(6,Math.abs(vx)/35):4;
  if(x>=4520){
   const bx=x+face*11,by=y-17,light=g.createLinearGradient(bx,by,bx+face*206,by+18);

@@ -1,0 +1,9 @@
+#story{color:#fff0cb;max-width:495px;font:500 16px/1.42 system-ui;margin:0 0 14px;text-shadow:0 1px 6px #000;background:#05111f91;padding:10px 14px;border-left:2px solid #fbca75}
+#overlay .actions #start{order:-1;min-height:48px}
+#overlay.results #again{background:#0a1f27;color:#ffdfae;box-shadow:none}
+#book{width:min(420px,94vw);max-height:91dvh;background:#081523;color:#ffe3ac;border:1px solid #966c41;padding:16px;border-radius:14px}
+#book button{width:100%;margin:4px 0;text-align:left;font-size:16px;padding:12px;min-height:44px}
+#book button:disabled{background:#192a38;color:#9da8ad;border:0;box-shadow:none}
+#book::backdrop{background:#010914de}
+@media(max-height:540px){#story{font-size:13px;padding:6px;margin-bottom:7px}.landing .hero{max-width:86%}#overlay .actions button{padding:9px;font-size:15px}.wordmark:after{display:none}.wordmark span{margin-bottom:9px}}
+@media(max-width:650px) and (orientation:portrait){#story{font-size:14px}.hero .actions{flex-wrap:wrap}#overlay .actions #start{flex-basis:100%}.results #result{margin-top:5vh}}
